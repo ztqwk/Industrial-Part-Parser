@@ -109,9 +109,40 @@ export function mapFile(source, catalog, onImport) {
       };
       fields.append(field(l(key), control));
     }
+    const extra = select(
+      'map-supplement',
+      [[-1, t('不补查', 'Off')], ...columns],
+      mapping.supplement ?? -1
+    );
+    fields.append(
+      field(t('未命中时补查一列（可选）', 'Extra column for missed parts (optional)'), extra, true)
+    );
+    extra.onchange = () => {
+      mapping.supplement = Number(extra.value);
+      showNotice();
+    };
     const note = el('div', 'notice');
     function showNotice() {
       const lines = [];
+      if (
+        mapping.supplement >= 0 &&
+        mapping.desc >= 0 &&
+        mapping.model >= 0 &&
+        mapping.desc !== mapping.supplement
+      )
+        lines.push(
+          t(
+            '同时补查已映射的描述列 ' + columnName(mapping.desc) + '。',
+            'Also checks the mapped description in ' + columnName(mapping.desc) + '.'
+          )
+        );
+      if (mapping.supplement >= 0)
+        lines.push(
+          t(
+            '只补查规则或字典命中的型号，全部待复核，不沿用数量列。请选产品描述，避免包含客户信息。',
+            'Only rule and catalog matches are added for review. The quantity column is ignored. Choose a description without personal information.'
+          )
+        );
       if (mapping.ambiguous?.length)
         lines.push(
           t('多列可用，请重新指定', 'Choose among repeated columns') +

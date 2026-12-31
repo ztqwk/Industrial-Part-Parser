@@ -6,7 +6,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-Vh4sJ+ovltKj4W1B5F5D39xLS2T6PvsqrbdL/7PVkMA='; style-src 'sha256-cQqFmda+WOG7vz5NkKXsjNU8+3d2UpbVbreTWXD1zNQ='; connect-src 'none'; object-src 'none'"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-8Jqc5v1v5uSEyBBUbdCH1GpEH9jSExjA7b7nbQLy43U='; style-src 'sha256-cQqFmda+WOG7vz5NkKXsjNU8+3d2UpbVbreTWXD1zNQ='; connect-src 'none'; object-src 'none'"
     />
     <meta
       name="description"
@@ -1660,7 +1660,7 @@ pre {
       </div>
       <footer>
         <span><i data-icon="info"></i><span data-i="caution"></span></span
-        ><span>Industrial Part Parser &nbsp; v0.1.0 &nbsp; / &nbsp; MIT</span>
+        ><span>Industrial Part Parser &nbsp; v0.2.0 &nbsp; / &nbsp; MIT</span>
       </footer>
     </main>
     <dialog id="modal">
@@ -1707,7 +1707,15 @@ pre {
     ["Autonics", "奥托尼克斯", "奥托尼克"],
     ["Pepperl+Fuchs", "倍加福", "PEPPERL FUCHS", "P+F"],
     ["Fuji Electric", "富士电机", "富士電機", "FUJI"],
-    ["Weintek", "威纶通", "威綸通", "WEINVIEW"]
+    ["Weintek", "威纶通", "威綸通", "WEINVIEW"],
+    ["Baldor", "葆德", "保德", "BALDOR-RELIANCE", "BALDOR RELIANCE"],
+    ["Pro-face", "普洛菲斯", "PROFACE", "PRO FACE"],
+    ["FATEK", "永宏", "永宏电机"],
+    ["SEW-EURODRIVE", "赛威", "SEW EURODRIVE", "SEW"],
+    ["Avalue", "安勤", "AVALUE TECHNOLOGY"],
+    ["Moog", "穆格"],
+    ["FANUC", "发那科", "法那科", "发那克"],
+    ["Bently Nevada", "本特利", "BENTLY"]
   ];
   var kinds = {
     plc: ["PLC / 控制器", "PLC / controller"],
@@ -1730,6 +1738,13 @@ pre {
     protector: ["电动机保护器", "Motor protector"],
     laser: ["激光传感器", "Laser sensor"],
     vision: ["视觉传感器", "Vision sensor"],
+    board: ["嵌入式主板", "Embedded board"],
+    robot: ["机器人部件", "Robot part"],
+    encoder: ["编码器", "Encoder"],
+    flow: ["流量监控器", "Flow monitor"],
+    monitor: ["状态监测模块", "Condition monitor"],
+    cable: ["伺服线缆", "Servo cable"],
+    hydraulic: ["液压伺服阀", "Hydraulic servo valve"],
     other: ["未分类", "Unclassified"]
   };
   var rules = [
@@ -1766,7 +1781,7 @@ pre {
       "6GK5005-0BA00-1AB2",
       /^6GK\d{4}-[A-Z0-9]{5}-[A-Z0-9]{4}$/
     ],
-    ["si-ps", "Siemens", "power", "6EP", "6EP1332-1SH71", /^6EP\d{4}-[A-Z0-9]{5}(?:-[A-Z0-9]{4})?$/],
+    ["si-ps", "Siemens", "power", "6EP", "6EP1332-1SH71", /^6EP\d{4}-\d[A-Z]{2}\d{2}(?:-[A-Z0-9]{4})?$/],
     [
       "si-rt",
       "Siemens",
@@ -1861,7 +1876,7 @@ pre {
       "servo",
       "MINAS",
       "MADLN15SG",
-      /^M[A-G]D(?:L[NST]|H[TN]|D[TN]|K[TN])\d{2}[A-Z0-9]{2,5}$/
+      /^M(?:[A-G]D(?:L[NST]|H[TN]|D[TN]|K[TN])\d{2}[A-Z0-9]{2,5}|[FGH]D[HD]T[AB]\d[A-Z0-9]\d(?:[EFP]|\d{3})?)$/
     ],
     [
       "pa-motor",
@@ -2077,8 +2092,309 @@ pre {
       /^FRN\d+(?:\.\d+)?(?:C[12]|E[23]|G[12])[A-Z]{1,3}-[247][A-Z0-9-]+$/
     ],
     ["we-mt", "Weintek", "hmi", "MT", "MT8071IE", /^MT[68]\d{3}(?:IE|IP|IH|XE|XI|IH[0-9]|IE[0-9])$/],
-    ["if-ig", "ifm", "proximity", "IG", "IG6210", /^IG(?:\d{4}|S\d{3})$/]
+    ["if-ig", "ifm", "proximity", "IG", "IG6210", /^IG(?:\d{4}|S\d{3})$/],
+    [
+      "si-fk",
+      "Siemens",
+      "motor",
+      "SIMOTICS 1FK7",
+      "1FK7064-7AF71-1UG0",
+      /^1FK7\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/
+    ],
+    [
+      "si-fl",
+      "Siemens",
+      "motor",
+      "SIMOTICS 1FL6",
+      "1FL6042-1AF61-0AA1",
+      /^1FL6\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/
+    ],
+    [
+      "si-ft6",
+      "Siemens",
+      "motor",
+      "SIMOTICS 1FT6",
+      "1FT6064-6AF71-4FG1",
+      /^1FT6\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/
+    ],
+    [
+      "si-ft7",
+      "Siemens",
+      "motor",
+      "SIMOTICS 1FT7",
+      "1FT7064-5AF71-1BG0",
+      /^1FT7\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/
+    ],
+    [
+      "si-au",
+      "Siemens",
+      "motion",
+      "SIMOTION D",
+      "6AU1435-2AD00-0AA0",
+      /^6AU14\d{2}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/
+    ],
+    [
+      "si-uf",
+      "Siemens",
+      "automation",
+      "SIMOCODE pro",
+      "3UF7000-1AU00-0",
+      /^3UF7\d{3}-\d[A-Z]{2}\d{2}-\d(?:[A-Z]{2}\d)?$/
+    ],
+    [
+      "me-fxn",
+      "Mitsubishi Electric",
+      "plc",
+      "MELSEC FX1N / FX2N",
+      "FX1N-60MT-DSS",
+      /^FX[12]N-(?:16|24|32|40|48|60|64|80|128)M[RT]-(?:ES[S]?(?:\/UL)?|DSS?)$/
+    ],
+    [
+      "me-gt1",
+      "Mitsubishi Electric",
+      "hmi",
+      "GOT1000 GT10",
+      "GT1020-LBDW",
+      /^GT10[23]0-L(?:BD|WD|BL)(?:W|-C)?$/
+    ],
+    [
+      "me-hf",
+      "Mitsubishi Electric",
+      "motor",
+      "MELSERVO HF-KP",
+      "HF-KP43J-S13",
+      /^HF-KP\d{2,4}[A-Z]{0,2}(?:-S\d{1,3})?$/
+    ],
+    ["pa-msmd", "Panasonic", "motor", "MINAS MSMD", "MSMD041P1A", /^MSMD\d{3}[A-Z]\d[A-Z0-9]{1,3}$/],
+    ["om-cqm", "Omron", "plc", "SYSMAC CQM1 / CQM1H", "CQM1H-CPU61", /^CQM1H?-CPU\d{2}(?:-[A-Z])?$/],
+    ["om-cqm-io", "Omron", "io", "SYSMAC CQM1 I/O", "CQM1-ID211", /^CQM1-(?:ID|IA|OD|OA|OC)\d{3}$/],
+    [
+      "ab-pf525",
+      "Allen-Bradley",
+      "drive",
+      "PowerFlex 525",
+      "25B-D1P4N104",
+      /^25B-[ABDE](?:\d{3}|\dP\d)N1[01]4$/
+    ],
+    [
+      "ab-pf753",
+      "Allen-Bradley",
+      "drive",
+      "PowerFlex 753",
+      "20F11ND096AA0NNNNN",
+      /^20F11[A-Z]{2}(?:\d{3}|\dP\d)[A-Z]{2}0[A-Z]{5}$/
+    ],
+    [
+      "ab-pf755",
+      "Allen-Bradley",
+      "drive",
+      "PowerFlex 755",
+      "20G11ND8P0AA0NNNNN",
+      /^20G11[A-Z]{2}(?:\d{3}|\dP\d)[A-Z]{2}0[A-Z]{5}$/
+    ],
+    [
+      "ab-pf700s",
+      "Allen-Bradley",
+      "drive",
+      "PowerFlex 700S",
+      "20DD2P1A3EYNAEBSE",
+      /^20D[ABCDE](?:\d{3}|\dP\d)[A-Z]\d[A-Z]{8}$/
+    ],
+    [
+      "abb-fmh",
+      "ABB",
+      "servo",
+      "MicroFlex",
+      "FMH2A03TR-EN23W",
+      /^FMH2A0[369]TR-[ER]N[24]3(?:W|[A-Z]{2})$/
+    ],
+    ["abb-robot", "ABB", "robot", "Robotics 3HAC", "3HAC029818-001", /^3HAC\d{6}-\d{3}$/],
+    [
+      "ba-bsm",
+      "Baldor",
+      "motor",
+      "BSM N / C",
+      "BSM100C-2250AA",
+      /^BSM(?:50|63|80|90|100|132)[NC]-[1-5]\d{2,3}[A-Z]{2,3}$/
+    ],
+    ["ba-mt", "Baldor", "motor", "MT DC servo", "MT-4535-BTYCN", /^MT-4\d{3}-[A-Z]{5}$/],
+    [
+      "de-dop",
+      "Delta",
+      "hmi",
+      "DOP-100",
+      "DOP-103BQ",
+      /^DOP-1(?:03[BW]Q|05CQ|07(?:[BCDEIW]V|EG|H(?:E4[267]|S4[26])?)|08I[GS]|10(?:[CI]G|[CIW]S)|1[25][MW]X)$/
+    ],
+    ["de-ecma", "Delta", "motor", "ECMA", "ECMA-C30401ES", /^ECMA-[A-Z]\d{5}[A-Z]{2}$/],
+    ["fu-np", "Fuji Electric", "io", "MICREX-SX NP1X", "NP1X1607-W", /^NP1X(?:16|32|64)\d{2}-[A-Z]{1,2}$/],
+    ["we-cmt", "Weintek", "hmi", "cMT X", "CMT3072X", /^CMT[23]\d{3}X$/],
+    ["pro-gp", "Pro-face", "hmi", "GP4000", "PFXGP4201TAD", /^PFXGP4[2-6]0[13]TAD[CRW]?$/],
+    [
+      "fa-fbs",
+      "FATEK",
+      "plc",
+      "FBs main unit",
+      "FBS-14MAT",
+      /^FBS-(?:10|14|20|24|32|40|60)M[AB][RT](?:[2-4])?(?:-[AD])?$/
+    ],
+    [
+      "sew-mdx",
+      "SEW-EURODRIVE",
+      "drive",
+      "MOVIDRIVE B",
+      "MDX61B0005-5A3-4-00",
+      /^MDX6[01]B\d{4}-[25][A0]3-4-0[0T](?:\/L)?$/
+    ],
+    [
+      "sew-mc",
+      "SEW-EURODRIVE",
+      "drive",
+      "MOVITRAC B",
+      "MC07B0003-2B1-4-00",
+      /^MC07B\d{4}-[25][AB0][13]-4-0[0T]$/
+    ],
+    [
+      "av-ecm",
+      "Avalue",
+      "board",
+      "ECM embedded SBC",
+      "ECM-APL2-B",
+      /^ECM-(?:[A-Z]{3}\d(?:-[AB])?|[A-Z]{2}\d{3})$/
+    ],
+    ["me-det", "Mitsubishi Electric", "encoder", "MELDAS OSA / OSE", "OSA105-ET", /^OS[AE]10[45]-ET$/],
+    ["if-si", "ifm", "flow", "SI flow monitor", "SI5100", /^SI[568]\d{3}$/],
+    [
+      "fu-np-f",
+      "Fuji Electric",
+      "automation",
+      "MICREX-SX NP1F",
+      "NP1F-HC2MR1",
+      /^NP1F-(?:HC2(?:MR1?)?|HC8|HD2A|HD4|HP2|MP2)$/
+    ],
+    [
+      "se-bch",
+      "Schneider Electric",
+      "motor",
+      "Lexium BCH",
+      "BCH0401O02A1C",
+      /^BCH(?:040|060|080|100|130|180)[1-5][MNO][01]2[A-Z]1C$/
+    ],
+    ["mo-d66", "Moog", "hydraulic", "D660 servo valves", "D661-2745E", /^D66[12]-[24]\d{3}E?$/],
+    ["se-lxm", "Schneider Electric", "servo", "Lexium 23", "LXM23DU04M3X", /^LXM23[AD]U\d{2}M3X$/],
+    [
+      "se-bch2",
+      "Schneider Electric",
+      "motor",
+      "Lexium BCH2",
+      "BCH2LF0731CA5C",
+      /^BCH2[LM][A-Z][A-Z0-9]\d{3}[A-Z][A-Z0-9][56]C$/
+    ],
+    [
+      "fa-amp",
+      "FANUC",
+      "motion",
+      "A06B drive modules",
+      "A06B-6117-H101",
+      /^A06B-6\d{3}-H\d{3}(?:#H\d{3})?$/
+    ],
+    [
+      "fa-motor",
+      "FANUC",
+      "motor",
+      "A06B servo motors",
+      "A06B-0212-B000",
+      /^A06B-0\d{3}-B\d{3}(?:#\d{4})?$/
+    ],
+    [
+      "bn-tdi",
+      "Bently Nevada",
+      "network",
+      "TDI module 3500/22M",
+      "3500/22-01-04-01",
+      /^3500\/22(?:M|-01-0[1-4]-0[01])$/
+    ],
+    [
+      "bn-42",
+      "Bently Nevada",
+      "monitor",
+      "3500/42M monitor",
+      "3500/42-02-00",
+      /^3500\/42(?:M|-(?:0[1-7]|09|10)-0[0-2])$/
+    ],
+    [
+      "ab-750-io",
+      "Allen-Bradley",
+      "io",
+      "PowerFlex 750 I/O",
+      "20-750-1133C-1R2T",
+      /^20-750-(?:113(?:2[CD]-2R|3C-1R2T)|226(?:2[CD]-2R|3C-1R2T)(?:-XT)?)$/
+    ],
+    [
+      "ab-750-net",
+      "Allen-Bradley",
+      "network",
+      "PowerFlex 750 communications",
+      "20-750-PNET2P",
+      /^20-750-(?:20COMM(?:-ER)?|[DC]NET|PBUS|PNET(?:2P)?|BNETIP|ENET(?:R|2P)|USC-XT)$/
+    ],
+    [
+      "ab-750-feedback",
+      "Allen-Bradley",
+      "automation",
+      "PowerFlex 750 feedback",
+      "20-750-DENC-1-XT",
+      /^20-750-(?:D?ENC|UFB)-1(?:-XT)?$/
+    ],
+    [
+      "se-vw3m",
+      "Schneider Electric",
+      "cable",
+      "Lexium 32 cables",
+      "VW3M5103R750",
+      /^VW3M(?:(?:510[1-5]|8102)R(?:30|50|100|150|200|250|500|750)|(?:5101|8102)R15|(?:5100|8100)R(?:30|50|100|150|250)|530[1-5]R(?:250|500|1000)|5300R1000|811[12]R10|8221R1000)$/
+    ],
+    [
+      "fu-np-cpu",
+      "Fuji Electric",
+      "plc",
+      "MICREX-SX SPH CPU",
+      "NP1PM-256E",
+      /^NP1P(?:H-(?:08|16)|S-(?:32R?|74[RD]|117R|245R)|M-(?:48[RE]|256[EH]|048[RE]N)|U-(?:(?:048|256)EN?|(?:096|128)EN))$/
+    ],
+    [
+      "de-tp",
+      "Delta",
+      "hmi",
+      "TP04P / TP70P",
+      "TP04P-22XA1T",
+      /^TP(?:(?:04|70)P-(?:(?:16|32)TP|22XA|21EX)1[RT]|04P-20EXL1T|70P-211LC1T)$/
+    ]
   ].map(([id, brand, kind, family, example2, pattern]) => ({ id, brand, kind, family, example: example2, pattern }));
+  function needsOptionCheck(id, model) {
+    if (id === "de-dop") return model.endsWith("H");
+    if (id.startsWith("bn-")) return model.endsWith("M");
+    if (id.startsWith("si-")) return model.endsWith("-Z");
+    if (id === "abb-fmh") return !model.endsWith("3W");
+    if (id === "ba-bsm") return /[A-Z]{3}$/.test(model);
+    if (id === "pa-driver") return /^M[FGH]D[HD]T[AB]/.test(model) && model.length > 10;
+    if (id === "av-ecm") return /^ECM-[A-Z]{2}\d{3}$/.test(model);
+    return false;
+  }
+  var lookalikes = /* @__PURE__ */ new Map([
+    ["O", "0"],
+    ["0", "O"],
+    ["I", "1"],
+    ["1", "I"]
+  ]);
+  function hasLookalike(code) {
+    if (code.length < 5 || code.length > 32) return false;
+    for (let i = 0; i < code.length; i++) {
+      const swap = lookalikes.get(code[i]);
+      if (swap && matchRule(code.slice(0, i) + swap + code.slice(i + 1))) return true;
+    }
+    return false;
+  }
   function matchRule(code) {
     return rules.find((r) => r.pattern.test(code));
   }
@@ -2088,9 +2404,23 @@ pre {
     return String(value ?? "").normalize("NFKC").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "").replace(/[‐‑‒–—―−﹣]/g, "-").replace(/[\u00a0\t\r\n ]+/g, " ").trim().toUpperCase();
   }
   function normalizeModel(value) {
-    return clean(value).replace(/\s*([./-])\s*/g, "$1").replace(
-      /^(6(?:ES7|AV[26]|SL\d|GK\d|EP\d)) ?(\d{3})-?([A-Z0-9]{5})-?([A-Z0-9]{4})(-Z)?$/,
-      (_, prefix, code, a, b, z) => prefix + code + "-" + a + "-" + b + (z || "")
+    const text = clean(value).replace(/\s*([./-])\s*/g, "$1");
+    const code = text.replace(/^(OS[AE]10[45])ET$/, "$1-ET").replace(/^DOP ?(1\d{2}[A-Z]{1,2}(?:\d{2})?)$/, "DOP-$1").replace(/^20D-([A-Z0-9]+)$/, "20D$1").replace(
+      /^(6EP\d) ?(\d{3})[ -]?(\d[A-Z]{2}\d{2})(?:[ -]?(\d[A-Z]{2}\d))?$/,
+      (_, p, n, a, b) => p + n + "-" + a + (b ? "-" + b : "")
+    ).replace(/^(3UF7) ?(\d{3})[ -]?(\d[A-Z]{2}\d{2})-?(\d(?:[A-Z]{2}\d)?)$/, "$1$2-$3-$4").replace(
+      /^(6(?:ES7|AV[26]|SL\d|GK\d|AU1)|1F(?:K7|T[67]|L6)) ?(\d{3})[ -]?([A-Z0-9]{5})(-?| )([A-Z0-9]{4})(-Z)?$/,
+      (part, p, n, a, sep, b, z) => sep === " " && /^\d{4}$/.test(b) ? part : p + n + "-" + a + "-" + b + (z || "")
+    );
+    return code !== text && matchRule(code) ? code : text;
+  }
+  function joinModelBlocks(text) {
+    return text.replace(
+      /\b(?:(?:6(?:ES7|AV[26]|SL\d|GK\d|AU1)|1F(?:K7|T[67]|L6)) *\d{3}[ -]*[A-Z0-9]{5}[ -]*[A-Z0-9]{4}|6EP\d *\d{3}[ -]*\d[A-Z]{2}\d{2}(?:[ -]*\d[A-Z]{2}\d)?|3UF7 *\d{3}[ -]*\d[A-Z]{2}\d{2}(?: *- *)?\d(?:[A-Z]{2}\d)?|DOP *-? *1\d{2}[A-Z]{1,2}(?:\d{2})?)(?![A-Z0-9])/g,
+      (part) => {
+        const code = normalizeModel(part);
+        return matchRule(code) ? code : part;
+      }
     );
   }
   var aliases = new Map(brands.flatMap(([name2, ...rest]) => [name2, ...rest].map((a) => [clean(a), name2])));
@@ -2125,6 +2455,9 @@ pre {
     m: "METRES|METRE|METERS|METER|米|M",
     kg: "KGS|KG|千克|公斤"
   };
+  function foldPlurals(value) {
+    return value.replace(/(PIECE|UNIT|PC|SET|KIT|PAIR|PACK|ROLL|METRE|METER)\(S\)(?![A-Z0-9])/g, "$1S").replace(/BOX\(ES\)(?![A-Z0-9])/g, "BOXES");
+  }
   var unitMap = new Map(Object.entries(units).flatMap(([k, v]) => v.split("|").map((a) => [a, k])));
   var unitPattern = "(?:" + [...unitMap.keys()].sort((a, b) => b.length - a.length).join("|") + ")(?![A-Z0-9])";
   var numberPattern = "(?:[0-9]{1,3}(?:,[0-9]{3}){1,3}|[0-9]{1,10})(?:[.][0-9]{1,6})?";
@@ -2137,12 +2470,13 @@ pre {
     "^(?:" + label + "[. ]*[:=#*-]? *)?(" + numberPattern + ") *(" + unitPattern + ")?[.]?$"
   );
   var range = /(?:^|[^A-Z0-9])\d+(?:\.\d+)? *[-~至到\/] *\d+|(?:^|[^\d])[-+] *\d+ *(?:PCS?|件|台|套|个|只|SETS?)/;
-  var normalizeUnit = (raw) => unitMap.get(clean(raw)) || clean(raw).toLowerCase();
+  var normalizeUnit = (raw) => unitMap.get(foldPlurals(clean(raw))) || clean(raw).toLowerCase();
+  var knownUnit = (key) => Object.hasOwn(units, key);
   var validQty = (qty) => Number.isFinite(qty) && qty > 0 && qty <= 999999999 && /^\d+(?:\.\d{1,6})?$/.test(String(qty));
   var number = (raw) => Number(raw.replaceAll(",", ""));
   var empty = (issue) => ({ qty: null, unit: "", issues: [issue] });
   function readQtyCell(raw, rawUnit = "") {
-    const cell = clean(raw);
+    const cell = foldPlurals(clean(raw));
     const unit = normalizeUnit(rawUnit);
     if (!cell) return { ...empty("missingQty"), unit };
     const m = cell.match(cellPattern);
@@ -2150,12 +2484,13 @@ pre {
     const suffix = normalizeUnit(m[2]);
     const issues = [];
     if (suffix && unit && suffix !== unit) issues.push("unitConflict");
-    if (unit && !Object.hasOwn(units, unit)) issues.push("unfamiliarUnit");
+    if (unit && !knownUnit(unit)) issues.push("unfamiliarUnit");
     return { qty: number(m[1]), unit: unit || suffix, issues };
   }
+  var rateOrChoice = /每 *(?:一|个|個)? *(?:箱|盒|包|套|组|組|卷|月|周|年|天)|\/ *(?:箱|盒|包|套|组|組|卷|月|周|年|天)|(?:\b(?:PER|EACH) +|\/ *)(?:BOX|CARTON|CASE|PACK|KIT|SET|ROLL|DAY|WEEK|MONTH|YEAR)\b|(?:\d|件|台|个|只|套|箱|盒|包|PCS?\b|PIECES?\b|UNITS?\b|SETS?\b|EA\b) *(?:\bOR\b|或) *\d/;
   function readAmounts(gap) {
     const amounts = [];
-    const text = clean(gap).replace(/,(?= |[A-Z]|$)/g, " ").replace(/(?<!\d),(?=\d)/g, " ");
+    const text = foldPlurals(clean(gap)).replace(/\b\d+(?:\.\d+)? *[-/] *\d+(?:\.\d+)? *(?:KHZ|HZ|VAC|VDC|V|RPM|KW|MA)\b/g, " ").replace(/,(?= |[A-Z]|$)/g, " ").replace(/(?<!\d),(?=\d)/g, " ");
     for (const m of text.matchAll(explicit)) {
       if (!m[2] && !m[3] && !m[5] && !m[6]) continue;
       const start = m.index + m[1].length;
@@ -2170,6 +2505,7 @@ pre {
         issues: invalid ? ["invalidQty"] : []
       });
     }
+    if (amounts.length && rateOrChoice.test(text)) return [empty("ambiguousQty")];
     return amounts;
   }
   function fromAmounts(list) {
@@ -2217,22 +2553,26 @@ pre {
   };
   var tokenPattern = /[A-Z0-9]+(?:[-./_+#][A-Z0-9]+)*/g;
   var ignore = /^(?:(?:[0-9.]+(?:V(?:AC|DC)?|VAC|VDC|VOLT[S]?|MA|A|W|KW|MW|HZ|KHZ|MHZ|RPM|M|FT|KG|G|CM|MM|BIT|MB|GB|PIN|P|HP|KVA|PH|PHASE|AMP|AMPS|PCS?|EA|NOS|SETS?|UNITS?|PAIRS?|BOXES|PACKS?|ROLLS?|DAYS?|WEEKS?|USD|EUR|RMB|CNY))|(?:AC|DC|IP|DI|DO|AI|AO|USD|CNY|EUR|RMB|ISO|DIN|EN|QTY|REV|VER|V|X|S\/N|ITEM|LINE)[./-]?[0-9.]+V?|(?:RFQ|PO|PI|SO|INV|ORDER|QUOTE|REF|INQUIRY|REQ|TEL|FAX|PHONE|VAT|DATE|ZIP|MOQ|LOT|ID|HS|SN)[-_/#]?\d[\w./-]*|(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}|(?:S7|S5)-\d{3,4}|\d+\/\d+(?:HZ|V|VAC|VDC)|[1-9]\d?PHASE|[0-9.]+X[0-9.]+(?:X[0-9.]+)?(?:MM|CM)?|[0-9.]+(?:VAC|VDC|V|KW|HZ)\/[0-9.]+(?:VAC|VDC|V|KW|HZ))$/;
+  var specification = /^(?:\d+(?:PCS?|PIECES?|UNITS?|SETS?)\/(?:BOX|CARTON|CASE|PACK|KIT|SET|ROLL|DAY|WEEK|MONTH|YEAR)|RS-?(?:232|422|485)(?:\/(?:RS-?)?(?:232|422|485))*|USB[123](?:\.\d)?|S(?:US|S)(?:201|304|316|430)L?|NEMA-?(?:8|11|14|17|23|24|34|42)|IP\d{2}(?:\/IP\d{2})+|\d+(?:\.\d+)?(?:L|ML|PIECES?|KITS?|BOX|PRS?|METERS?|METRES?)|\d+(?:\.\d+)?[-/]\d+(?:\.\d+)?(?:KHZ|HZ|VAC|VDC|V|RPM|KW|MA))$/;
   var indicator = /(?:^|[^A-Z0-9])(?:P\/?N|MPN|PART(?: +(?:NO|NUMBER))?|MODEL|TYPE|SKU|型号|料号|订货号)[. #:=]*$/;
   var separator = /[;；、|\n]/;
   var once = (parts) => [...new Set(parts.filter(Boolean))];
   function prepare(value) {
-    return clean(
-      String(value).replace(
-        /([A-Za-z0-9./-]{4,})x(\d{1,5})(?=$|[^A-Za-z0-9])/g,
-        (all, model, n) => matchRule(normalizeModel(model)) ? model + " ×" + n : all
+    const cleaned = foldPlurals(
+      clean(
+        String(value).replace(
+          /([A-Za-z0-9./-]{4,})x(\d{1,5})(?=$|[^A-Za-z0-9])/g,
+          (all, model, n) => matchRule(normalizeModel(model)) ? model + " ×" + n : all
+        )
       )
     ).replace(/[0-9]+(?:[.,]\d+)? *\/ *(?:PCS?|EACH|EA|SETS?|UNITS?)\b/g, " ").replace(/(?:HTTPS?:\/\/|WWW\.)[^\s，。；;]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/g, " ").replace(
       /(?:^|[^A-Z0-9])(?:S\/N|SERIAL(?: NO| NUMBER)?|序列号) *[.:#]* *[A-Z0-9][A-Z0-9./_-]*/g,
       " "
-    ).replace(/\b(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}\b/g, " ").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(\d{1,3}(?:\/\d{1,3})?) *V *(DC|AC)\b/g, "$1 $3$2V").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(DC|AC) +(\d{1,3}(?:\/\d{1,3})?) *V\b/g, "$1 $2$3V").replace(/\bCPU +(?:1[25]\d\d[A-Z]?|[34]\d\d[A-Z]?)(?= |$)/g, " ").replace(/\b(6EP\d) +(?=\d{3}[ -])/g, "$1").replace(
-      /\b(6(?:ES7|AV[26]|SL\d|GK\d)) *(\d{3})[ -]*([A-Z0-9]{5})[ -]*([A-Z0-9]{4})(?=$|[^A-Z0-9])/g,
-      "$1$2-$3-$4"
     ).replace(
+      /(?:^|[^A-Z0-9])(?:(?:WECHAT|WHATSAPP|TELEGRAM|SKYPE|MOBILE|PHONE|TEL|FAX|联系方式|微信号?|手机号?|电话)(?![A-Z0-9])(?: +(?:NO\.?|ID|NUMBER))? *[:=#]? *|(?:RFQ|P\.?O\.?|INQUIRY|ORDER|REFERENCE|REF)(?: +(?:NO\.?|ID|NUMBER) *[:=#]? *| *[:=#] *)|(?:订单号|询价号|单据编号) *[:=#]? *)@?\+?[A-Z0-9][A-Z0-9_.+/-]*/g,
+      " "
+    ).replace(/(?:^|\s)@[A-Z0-9][A-Z0-9_.-]*/g, " ").replace(/\b(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}\b/g, " ").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(\d{1,3}(?:\/\d{1,3})?) *V *(DC|AC)\b/g, "$1 $3$2V").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(DC|AC) +(\d{1,3}(?:\/\d{1,3})?) *V\b/g, "$1 $2$3V").replace(/\bCPU +(?:1[25]\d\d[A-Z]?|[34]\d\d[A-Z]?)(?= |$)/g, " ");
+    return joinModelBlocks(cleaned).replace(
       /(^|[^A-Z0-9])((?:MR|FR|FX[0-9][A-Z]*|CP[12][A-Z]|E[23][A-Z]|PZ|FS|CX|17[0-9]{2}) *(?:- *[A-Z0-9.]+ *){1,4})/g,
       (all, before, block) => {
         const candidate = block.trim().replaceAll(" ", "");
@@ -2245,7 +2585,8 @@ pre {
   }
   function maybeCode(token, explicit2) {
     if (token.length > 80 || token.length < 3 || !/\d/.test(token)) return false;
-    if (ignore.test(token) || /^(?:\d+[-./]){1,4}\d+$/.test(token)) return false;
+    if (ignore.test(token) || specification.test(token) || /^(?:\d+[-./]){1,4}\d+$/.test(token))
+      return false;
     if (explicit2 && /^\d{4,20}$/.test(token)) return true;
     if (!/[A-Z]/.test(token)) return false;
     if (explicit2) return true;
@@ -2274,9 +2615,12 @@ pre {
         continue;
       if (!rule && !local && hints.some((h) => start === h.start && end === h.end)) continue;
       const issues = [];
-      if (!local && !rule) issues.push("unmatched");
+      if (!local && !rule) {
+        issues.push("unmatched");
+        if (hasLookalike(model)) issues.push("confusable");
+      }
       if (rule?.id === "om-relay" && !extra) issues.push("coil");
-      if (rule?.id === "si-s7" && model.endsWith("-Z")) issues.push("suffix");
+      if (rule && needsOptionCheck(rule.id, model)) issues.push("suffix");
       if (rule && !extra && /^[-/_+#]/.test(tail)) {
         issues.push("suffix");
         if (/^- /.test(tail)) end++;
@@ -2329,7 +2673,7 @@ pre {
       const joint = extractSegment(parts.join(" "), ctx);
       if (joint.length === 1) items = joint;
     }
-    if (items.length === 0 && designated && /^[A-Z0-9][A-Z0-9._+#/-]{1,79}$/.test(clean(input2)) && /\d/.test(clean(input2))) {
+    if (items.length === 0 && designated && prepare(input2).trim() === clean(input2) && /^[A-Z0-9][A-Z0-9._+#/-]{1,79}$/.test(clean(input2)) && /\d/.test(clean(input2))) {
       const code = normalizeModel(input2);
       const local = catalog2?.get(code);
       items.push({
@@ -2361,6 +2705,7 @@ pre {
         }
       } else if (unit) {
         const u = normalizeUnit(unit);
+        if (u && !knownUnit(u)) use.issues.push("unfamiliarUnit");
         if (amount.unit && amount.unit !== u) use.issues.push("unitConflict");
         use.unit = u;
       }
@@ -2387,16 +2732,47 @@ pre {
       };
     });
   }
+  function checkSupplement(entry, hits, catalog2) {
+    if (hits.some((h) => h.method !== "candidate")) return;
+    const seen = new Set(hits.map((h) => h.model));
+    for (const [input2, formula] of [
+      [entry.extraTitle, entry.titleFormula],
+      [entry.supplement, entry.extraFormula]
+    ]) {
+      if (!input2 || input2 === entry.input) continue;
+      const extra = parseRow(
+        {
+          ...entry,
+          input: input2,
+          raw: input2,
+          designated: false,
+          qty: void 0,
+          unit: "",
+          formula: formula || /^[=+@]/.test(input2.trim())
+        },
+        catalog2
+      );
+      for (const hit of extra) {
+        if (hit.method === "candidate" || seen.has(hit.model)) continue;
+        seen.add(hit.model);
+        hit.issues.unshift("supplemental");
+        hits.push(hit);
+      }
+    }
+  }
   function parseEntries(entries, options = {}) {
     const items = [], skipped = [];
     let chars = 0;
     if (entries.length > limits.rows) throw new ParseError("tooManyRows");
     for (const entry of entries) {
-      if (!entry.raw?.trim()) continue;
-      chars += entry.raw.length;
+      if (!entry.raw?.trim() && !entry.supplement) continue;
+      const extraLength = entry.supplement?.length || 0;
+      chars += entry.raw.length + extraLength;
       if (chars > limits.length) throw new ParseError("tooLong");
-      if (entry.raw.length > limits.line) throw new ParseError("lineLong", entry.line);
+      if (entry.raw.length > limits.line || extraLength > limits.line)
+        throw new ParseError("lineLong", entry.line);
       const hits = parseRow(entry, options.catalog);
+      checkSupplement(entry, hits, options.catalog);
       if (!hits.length)
         skipped.push({
           line: entry.line,
@@ -2508,16 +2884,17 @@ pre {
     if (value || cells.length || closed) done();
     return rows;
   }
-  var qtyHeading = /^(?:数量|采购数量|需求数量|询价数量|订购数量|订货数量|要求数量|需求量|用量|qty|quantity|qtyreqd|requestedqty|requiredqty|orderqty)(pcs?|pieces?|ea|units?|sets?|pairs?|kits?|box(?:es)?|packs?|rolls?|kg|m|个|只|件|台|块|支|片|套|套件|组|对|双|箱|盒|包|卷|米|千克|公斤)?$/;
+  var qtyHeading = /^(?:数量|采购数量(?:及单位|和单位)?|数量及单位|数量和单位|需求数量|询价数量|订购数量|订货数量|要求数量|需求量|用量|qty(?:and)?unit|quantity(?:and)?unit|qty|quantity|qtyreqd|requestedqty|requiredqty|orderqty)(pcs?|pieces?|ea|units?|sets?|pairs?|kits?|box(?:es)?|packs?|rolls?|kg|m|个|只|件|台|块|支|片|套|套件|组|对|双|箱|盒|包|卷|米|千克|公斤)?$/;
   var headers = {
-    model: /^(?:型号|型号规格|规格型号|产品型号|订货型号|设备型号|物料型号|订货号|产品编号|零件号|原厂型号|料号|货号|规格|mpn|pn|model(?:no|number|code)?|manufacturerpart(?:no|number)|part(?:no|num|number|code|id)|catalog(?:ue)?(?:no|number)|orderno|orderingcode|ordercode|reference|sku|part|itemcode|品番)$/,
+    model: /^(?:型号|型号或料号|品牌或型号|型号或系列|料号或型号|型号规格|规格型号|产品型号|订货型号|设备型号|物料型号|订货号|产品编号|零件号|原厂型号|料号|货号|规格|mpn|pn|modelpart(?:no|number)|part(?:no|number)model|model(?:no|number|code)?|manufacturerpart(?:no|number)|part(?:no|num|number|code|id)|catalog(?:ue)?(?:no|number)|orderno|orderingcode|ordercode|reference|sku|part|itemcode|品番)$/,
     brand: /^(?:品牌|指定品牌|制造商|厂商|厂家|生产厂家|厂牌|品牌名称|brand|manufacturer|make|vendor|mfr|mfg)$/,
     qty: qtyHeading,
     unit: /^(?:单位|计量单位|数量单位|采购单位|uom|unit|units|unitofmeasure)$/,
-    desc: /^(?:产品描述|描述|物料描述|品名|名称|物料名称|商品名称|品名规格|产品名称|详细描述|项目描述|型号描述|description|itemdescription|productdescription|product|materialdescription|details|itemname|name|specification)$/,
+    desc: /^(?:需求标题|求购产品|询价标题|producttitle|requesttitle|产品描述|描述|物料描述|品名|名称|物料名称|商品名称|品名规格|产品名称|详细描述|项目描述|型号描述|description|itemdescription|productdescription|product|materialdescription|details|itemname|name|specification)$/,
     kind: /^(?:类别|产品类别|分类|category|kind|type)$/
   };
   var headerKey = (value) => clean(value).toLowerCase().replace(/[\s&._()[\]#:/\\’'’-]/g, "");
+  var metadataHeading = /^(?:email(?:address)?|mail|phone|tel|contact(?:name)?|buyer|customer|price|unitprice|notes?|remarks?|邮箱|电话|联系方式|联系人|客户|买家|单价|报价|备注)$/;
   function detectColumns(rows) {
     let best = { start: 0, model: -1, brand: -1, qty: -1, unit: -1, desc: -1, kind: -1, header: -1 };
     let score = 0;
@@ -2533,8 +2910,12 @@ pre {
         }
       });
       if (found.model == null && found.desc == null) continue;
+      if (found.model != null && found.desc != null && /^(?:name|名称)$/.test(headerKey(rows[index].cells[found.desc])))
+        delete found.desc;
+      const metadata = rows[index].cells.some((s) => metadataHeading.test(headerKey(s)));
       const points = (found.model != null ? 3 : 0) + Object.keys(found).length;
-      if (points <= score || Object.keys(found).length === 1 && rows[index].cells.length > 1) continue;
+      if (points <= score || Object.keys(found).length === 1 && rows[index].cells.length > 1 && !metadata)
+        continue;
       score = points;
       best = {
         start: index + 1,
@@ -2566,8 +2947,15 @@ pre {
     return winner;
   }
   function checkMapping(map) {
-    const selected = ["brand", "model", "qty", "unit"].map((k) => map[k]).filter((n) => n >= 0);
+    const selected = ["brand", "model", "qty", "unit", "supplement"].map((k) => map[k]).filter((n) => n >= 0);
+    if (map.supplement >= 0 && !(map.model >= 0 || map.desc >= 0)) throw new ParseError("needPrimary");
+    if (map.desc >= 0 && map.model < 0) selected.push(map.desc);
     if (new Set(selected).size !== selected.length) throw new ParseError("duplicateColumn");
+  }
+  function mappedCells(cells, map) {
+    if (!(map.model >= 0 || map.desc >= 0)) return cells;
+    const indexes = /* @__PURE__ */ new Set([map.model, map.desc, map.brand, map.qty, map.unit]);
+    return cells.filter((_, i) => indexes.has(i));
   }
   function parseTable(rows, options = {}) {
     const map = options.mapping || detectColumns(rows);
@@ -2577,14 +2965,15 @@ pre {
     const entries = rows.slice(map.start).map((row) => {
       const { cells, line, formulas = [] } = row;
       const get = (k) => map[k] >= 0 ? String(cells[map[k]] ?? "").trim() : void 0;
-      const code = get("model");
+      const model = get("model");
       const rowUnit = get("unit");
       const description = get("desc");
+      const code = description && /^(?:N\/?A|TBD|NONE|未注明|未填写|-)$/.test(clean(model)) ? "" : model;
       const selected = cells.map((v, i) => [map.brand, map.qty, map.unit].includes(i) ? "" : v);
-      const input2 = code || description || (map.model >= 0 ? "" : selected.join(" "));
-      const raw = cells.join(" | ");
+      const input2 = code || description || (map.model >= 0 || map.desc >= 0 ? "" : selected.join(" "));
+      const raw = mappedCells(cells, map).join(" | ");
       const formula = /^[=+@]/.test(input2.trim()) || formulas.some(
-        (i) => map.model < 0 || [map.model, map.qty, map.brand, map.unit, map.desc].includes(i)
+        (i) => !(map.model >= 0 || map.desc >= 0) || [map.model, map.qty, map.brand, map.unit, map.desc].includes(i)
       );
       return {
         line,
@@ -2592,6 +2981,10 @@ pre {
         input: input2,
         raw,
         designated: !!code,
+        supplement: get("supplement"),
+        extraTitle: map.supplement >= 0 && map.desc !== map.supplement && code ? description : "",
+        titleFormula: formulas.includes(map.desc),
+        extraFormula: formulas.includes(map.supplement),
         formula,
         hidden: !!row.hidden,
         ambiguous: !!map.ambiguous?.length,
@@ -2717,6 +3110,7 @@ pre {
     catalogConflict: ["字典冲突", "Catalog conflict"],
     unfamiliarUnit: ["未知单位", "Unknown unit"],
     coil: ["核对线圈", "Check coil"],
+    confusable: ["核对 O/0、I/1", "Check O/0 or I/1"],
     suffix: ["核对后缀", "Check suffix"],
     formula: ["公式或错误值", "Formula or error"],
     noModel: ["未找到型号", "No code found"],
@@ -2724,6 +3118,7 @@ pre {
     original: ["原始型号", "Initial model"],
     initial: ["原复核原因", "Initial flags"],
     supplied: ["原品牌线索", "Brand hints"],
+    supplemental: ["补查型号", "Extra column"],
     multiColumn: ["多列候选", "Multiple columns"]
   };
   function label2(key, lang2 = "zh") {
@@ -2811,6 +3206,64 @@ pre {
       )
     };
   }
+  var knownFlags = /* @__PURE__ */ new Set([
+    "confusable",
+    "unmatched",
+    "suffix",
+    "coil",
+    "missingQty",
+    "invalidQty",
+    "ambiguousQty",
+    "alternative",
+    "bareQty",
+    "fraction",
+    "brandConflict",
+    "catalogConflict",
+    "unitConflict",
+    "qtyConflict",
+    "unfamiliarUnit",
+    "formula",
+    "hidden",
+    "multiColumn",
+    "supplemental"
+  ]);
+  function statsReport({ items, skipped }) {
+    const byMethod = { pattern: 0, catalog: 0, candidate: 0, manual: 0 };
+    const flags = {};
+    const rows = /* @__PURE__ */ new Map();
+    let review = 0, excluded = 0;
+    for (const entry of items) {
+      const method = Object.hasOwn(byMethod, entry.method) ? entry.method : "candidate";
+      byMethod[method]++;
+      const key = entry.line ? JSON.stringify([entry.sheet || "", entry.line]) : /* @__PURE__ */ Symbol();
+      const priority = method === "manual" ? 0 : method === "candidate" ? 1 : 2;
+      rows.set(key, Math.max(rows.get(key) ?? 0, priority));
+      if (entry.excluded) {
+        excluded++;
+        continue;
+      }
+      if (!entry.issues.length) continue;
+      review++;
+      for (const flag of new Set(entry.issues.map((k) => knownFlags.has(k) ? k : "other"))) {
+        flags[flag] = (flags[flag] || 0) + 1;
+      }
+    }
+    const groups = [0, 0, 0];
+    for (const priority of rows.values()) groups[priority]++;
+    return {
+      schemaVersion: 1,
+      rows: rows.size + skipped.length,
+      rowsWithMatch: groups[2],
+      rowsWithCandidatesOnly: groups[1],
+      rowsManualOnly: groups[0],
+      skippedRows: skipped.length,
+      entries: items.length,
+      byMethod,
+      review,
+      excluded,
+      flags
+    };
+  }
   function spreadsheetText(value) {
     const s = String(value ?? "");
     return /^[\s\u0000-\u001f\u200b-\u200f\ufeff]*[=+\-@＝＋－＠]/u.test(s) ? "'" + s : s;
@@ -2884,8 +3337,8 @@ pre {
     ],
     missingQty: ["原文未标明可确定的数量。", "No clear quantity in the request."],
     ambiguousQty: [
-      "同一行有多个型号或多个数量，无法确定对应关系。",
-      "The amounts cannot be assigned to individual parts reliably."
+      "无法确定每个型号的采购量。请核对多个型号、备选数量、包装规格或周期用量。",
+      "Check for multiple parts, alternative counts, package sizes or recurring quantities."
     ],
     alternative: [
       "原文列出了备选型号。请确认要采购的项目，排除其余选项。",
@@ -2928,8 +3381,16 @@ pre {
       "这行在原表中被隐藏，请确认是否需要采购。",
       "This source row is hidden. Check that it belongs in the request."
     ],
-    suffix: ["型号可能带有额外的订货选项，请补全。", "Check for missing option codes."],
+    confusable: [
+      "字母 O、I 与数字 0、1 容易混淆。已保留输入，请对照铭牌或原厂资料核对。",
+      "Compare O and I with 0 and 1 on the label. No characters were changed."
+    ],
+    suffix: ["请核对完整型号、后缀和订货选项。", "Check the full code, suffix and order options."],
     coil: ["请补充继电器的线圈电压。", "Check the relay coil voltage."],
+    supplemental: [
+      "此型号来自补查列，可能是参考件。未套用数量列，请核对产品和用量。",
+      "Found in the extra column. Check that the part is wanted. The quantity column was ignored."
+    ],
     multiColumn: [
       "检测到多个可能的数量或型号列，请手动确认列。",
       "Several headers may represent this field. Check the mapping."
@@ -2975,6 +3436,10 @@ pre {
     malformedCsv: [
       "表格引号不成对，请检查或另存为 CSV。",
       "Check quoted cells or save the table as CSV again."
+    ],
+    needPrimary: [
+      "请先选择型号列，再指定补查列。",
+      "Assign a part column before choosing an extra column."
     ],
     duplicateColumn: [
       "型号、数量、单位和品牌需要选择不同的列。",
@@ -3493,9 +3958,35 @@ pre {
         };
         fields.append(field(l(key), control));
       }
+      const extra = select(
+        "map-supplement",
+        [[-1, t("不补查", "Off")], ...columns],
+        mapping.supplement ?? -1
+      );
+      fields.append(
+        field(t("未命中时补查一列（可选）", "Extra column for missed parts (optional)"), extra, true)
+      );
+      extra.onchange = () => {
+        mapping.supplement = Number(extra.value);
+        showNotice();
+      };
       const note = el("div", "notice");
       function showNotice() {
         const lines = [];
+        if (mapping.supplement >= 0 && mapping.desc >= 0 && mapping.model >= 0 && mapping.desc !== mapping.supplement)
+          lines.push(
+            t(
+              "同时补查已映射的描述列 " + columnName(mapping.desc) + "。",
+              "Also checks the mapped description in " + columnName(mapping.desc) + "."
+            )
+          );
+        if (mapping.supplement >= 0)
+          lines.push(
+            t(
+              "只补查规则或字典命中的型号，全部待复核，不沿用数量列。请选产品描述，避免包含客户信息。",
+              "Only rule and catalog matches are added for review. The quantity column is ignored. Choose a description without personal information."
+            )
+          );
         if (mapping.ambiguous?.length)
           lines.push(
             t("多列可用，请重新指定", "Choose among repeated columns") + " " + mapping.ambiguous.map(l).join(" / ")
@@ -4165,16 +4656,19 @@ pre {
     const format = select("format", [
       ["xlsx", t("Excel 工作簿 · 全部结果", "Excel workbook · full batch")],
       ["csv", t("CSV · 当前筛选", "CSV · current filter")],
-      ["json", t("JSON · 全部结果", "JSON · full batch")]
+      ["json", t("JSON · 全部结果", "JSON · full batch")],
+      ["stats", t("仅导出统计 · JSON", "Counts only · JSON")]
     ]);
     const raw = input("includeRaw");
     raw.type = "checkbox";
     const note = el("div", "notice neutral");
+    const disclosure = el("small");
     const body = modal(t("导出结果", "Export results"), {
       submit: t("下载文件", "Download"),
       onSave() {
         const opts = { lang: lang(), raw: raw.checked };
-        const ext = format.value, base = "industrial-parts";
+        const counts = format.value === "stats";
+        const ext = counts ? "json" : format.value, base = counts ? "industrial-parts-counts" : "industrial-parts";
         let blob;
         if (ext === "xlsx") blob = writeWorkbook(Object.values(report(result2, opts)));
         else if (ext === "csv")
@@ -4182,15 +4676,36 @@ pre {
             type: "text/csv;charset=utf-8"
           });
         else
-          blob = new Blob([JSON.stringify(jsonReport(result2, opts), null, 2)], {
-            type: "application/json"
-          });
+          blob = new Blob(
+            [JSON.stringify(counts ? statsReport(result2) : jsonReport(result2, opts), null, 2)],
+            {
+              type: "application/json"
+            }
+          );
         download(blob, base + (ext === "csv" ? "-" + current.view : "") + "." + ext);
         toast(t("已生成导出文件。", "Export generated."));
       }
     });
     function explain() {
       $("save").disabled = format.value === "csv" && !current.rows.length;
+      const counts = format.value === "stats";
+      raw.disabled = counts || format.value === "csv" && current.view === "summary";
+      if (raw.disabled) raw.checked = false;
+      disclosure.textContent = counts ? t(
+        "小批量计数也可能透露业务情况。请在本机对比，分享前先检查。",
+        "Even counts can reveal business activity in a small batch. Compare locally and check before sharing."
+      ) : t(
+        "默认省略原文。备注、工作表名及手动录入的信息仍可能含有客户资料，外发前请检查。",
+        "Source text is off by default. Check notes, worksheet names and manual fields for sensitive information before sharing."
+      );
+      if (counts) {
+        const stats = statsReport(result2);
+        note.textContent = t(
+          "全批 " + stats.rows + " 行，" + stats.rowsWithMatch + " 行匹配规则或字典。仅保留行数、明细数和复核原因计数。省略型号、品牌、数量、原文、表名和备注。",
+          stats.rows + " rows, " + stats.rowsWithMatch + " with a rule or catalog match. Only batch counts and review flag counts are included. No codes, brands, quantities, input, sheet names or notes."
+        );
+        return;
+      }
       note.textContent = format.value === "csv" ? t(
         "导出「" + l(current.view) + "」当前筛选的 " + current.rows.length + " 行，包含所有分页。",
         "Export " + current.rows.length + " filtered rows from " + l(current.view) + " across all pages."
@@ -4198,21 +4713,12 @@ pre {
         "本批共 " + result2.items.length + " 条明细，合并清单 " + summarize(result2.items).length + " 项。待复核和已排除的明细不会计入合并数量。",
         result2.items.length + " entries and " + summarize(result2.items).length + " groups. Group totals exclude flagged and excluded entries."
       );
-      raw.disabled = format.value === "csv" && current.view === "summary";
-      if (raw.disabled) raw.checked = false;
     }
     body.append(
       field(t("文件格式", "File type"), format),
       note,
       el("label", "check", raw, t("附上询价原文和原始识别线索", "Include input lines and initial hints")),
-      el(
-        "small",
-        "",
-        t(
-          "默认省略原文。备注、工作表名及手动录入的信息仍可能含有客户资料，外发前请检查。",
-          "Source text is off by default. Check notes, worksheet names and manual fields for sensitive information before sharing."
-        )
-      )
+      disclosure
     );
     format.onchange = explain;
     explain();
@@ -4318,7 +4824,9 @@ pre {
     edited = false;
     loadId++;
     area.readOnly = !!next.rows;
-    area.value = next.rows ? next.rows.map((r) => r.cells.join("  |  ").replace(/[\r\n]/g, " ")).join("\n") : next.text;
+    area.value = next.rows ? next.rows.map(
+      (r, i) => i < next.mapping.header ? "" : mappedCells(r.cells, next.mapping).join("  |  ").replace(/[\r\n]/g, " ")
+    ).join("\n") : next.text;
     area.scrollLeft = 0;
     area.scrollTop = 0;
     $("sampleFlag").hidden = !example;

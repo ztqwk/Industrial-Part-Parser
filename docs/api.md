@@ -37,7 +37,35 @@ console.log(result.items.map(i => [i.line, i.model, i.qty]))
 // [[1, 'LC1D09M7', 2], [2, 'MADLN15SG', 8]]
 ```
 
-`detectColumns` scans up to the first 20 nonempty records. Repeated candidate columns require review. After assigning all conflicting columns explicitly, reset `mapping.ambiguous` to `[]`. The four assigned part, manufacturer, quantity and unit columns must be distinct. An explicit table quantity has priority over a single inline count. Disagreement sets a review flag.
+`detectColumns` scans up to the first 20 nonempty records. Repeated candidate columns require review. After assigning all conflicting columns explicitly, reset `mapping.ambiguous` to `[]`. Assign distinct columns for part, manufacturer, quantity, unit and optional supplement. A supplement requires a mapped model or description. An explicit table quantity has priority over a single inline count. Disagreement sets a review flag.
+
+## Optional lookup and local comparison
+
+`mapping.supplement` defaults to off (omit it or use `-1`). With a zero-based column index, a row without a primary pattern or catalog hit also checks the mapped description, if unused, and the extra column. A blank model or a placeholder such as `N/A` can already use its mapped title as the primary input. Extra matches are deduplicated by normalized code within a row. The app preserves primary candidates and discards unrecognized extra tokens. A supplemental entry can have its own inline amount, but never inherits the row's quantity. It needs confirmation even if an amount is present.
+
+```js
+import { readFileSync } from 'node:fs'
+import { readDelimited, parseTable, summarize } from './src/index.js'
+import { statsReport } from './src/report.js'
+
+const rows = readDelimited(readFileSync('examples/lookup.csv', 'utf8'))
+const first = parseTable(rows)
+const extra = parseTable(rows, { mapping: { ...first.mapping, supplement: 3 } })
+console.log(statsReport(first).rowsWithMatch, statsReport(extra).rowsWithMatch) // 1 3
+console.log(statsReport(extra).flags.supplemental) // 3
+console.log(summarize(extra.items).map(g => [g.qty, g.unit])) // [[3, 'pcs']]
+```
+
+`statsReport(result)` returns counts for the complete batch. Source rows are identified by worksheet and line. Each manual addition without a source line counts separately. `rows` is the sum of four mutually exclusive categories.
+
+| Field | Row definition |
+| --- | --- |
+| `rowsWithMatch` | At least one pattern or catalog match, including matches that need review or were excluded. |
+| `rowsWithCandidatesOnly` | A candidate but no pattern or catalog hit. |
+| `rowsManualOnly` | Only manual entries. |
+| `skippedRows` | No extracted entry. |
+
+`entries` and `byMethod` include excluded entries. `review` and `flags` exclude them. Each entry can have several flags, counted once each. Unrecognized flag names map to `other`. The output contains only fixed keys and numbers, including the schema version. Use it to compare behavior locally. A human-checked reference set is needed to measure precision and recall.
 
 ## Data returned
 
@@ -49,13 +77,15 @@ console.log(result.items.map(i => [i.line, i.model, i.qty]))
 | `summarize(items)` | One row per normalized brand, full code and unit. `ids` and `lines` trace contributing entries. Only positive quantities with a brand and model count. Excluded and flagged rows stay out. |
 | `jsonReport(result)` | JSON-safe object with `schemaVersion: 1`, `summary`, `items` and `skipped`. UI names are localized in Excel and CSV. JSON keeps internal identifiers. |
 
-The parser retains the original input for interactive review. `jsonReport` and `report` omit `raw`, `original`, `hints` and `initialIssues` by default. Set `{ raw: true }` to include the source fields where available. Other fields such as model, sheet, brand and notes can still contain sensitive information. Do not log raw parser results from private documents.
+The parser retains input for interactive review. Mapped tables use the selected product fields and mapped title. Supplemental entries can carry the full text of the field where the match was found. Unmapped rows can contain all columns. `jsonReport` and `report` omit `raw`, `original`, `hints` and `initialIssues` by default. Set `{ raw: true }` to include the source fields where available. Other fields such as model, sheet, brand and notes can still contain sensitive information. Do not log raw parser results from private documents.
 
 ## Review codes
 
 | Codes | Follow-up |
 | --- | --- |
 | `unmatched`, `suffix`, `coil` | Check the complete code, option suffix and coil voltage against a suitable reference. |
+| `confusable` | A single O/0 or I/1 change might fit a family. Compare the original marking. No character is silently changed. |
+| `supplemental` | Verify that the additional part was requested and confirm the quantity separately. |
 | `brandConflict`, `catalogConflict` | Resolve brand disagreement with the incoming request or local catalog. |
 | `missingQty`, `ambiguousQty`, `bareQty`, `invalidQty`, `fraction` | Obtain a definite positive quantity in the intended unit. Do not infer a default of one. |
 | `alternative` | Confirm which of the listed alternatives are needed. |

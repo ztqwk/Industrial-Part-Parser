@@ -14,7 +14,7 @@ import {
   summarize,
   ParseError,
 } from './index.js';
-import { toCsv, toTsv, report, jsonReport, stateOf, locationOf } from './report.js';
+import { toCsv, toTsv, report, jsonReport, statsReport, stateOf, locationOf } from './report.js';
 import { writeWorkbook } from './xlsx.js';
 import {
   $,
@@ -424,16 +424,19 @@ export function exportDialog(result, current) {
     ['xlsx', t('Excel 工作簿 · 全部结果', 'Excel workbook · full batch')],
     ['csv', t('CSV · 当前筛选', 'CSV · current filter')],
     ['json', t('JSON · 全部结果', 'JSON · full batch')],
+    ['stats', t('仅导出统计 · JSON', 'Counts only · JSON')],
   ]);
   const raw = input('includeRaw');
   raw.type = 'checkbox';
   const note = el('div', 'notice neutral');
+  const disclosure = el('small');
   const body = modal(t('导出结果', 'Export results'), {
     submit: t('下载文件', 'Download'),
     onSave() {
       const opts = { lang: lang(), raw: raw.checked };
-      const ext = format.value,
-        base = 'industrial-parts';
+      const counts = format.value === 'stats';
+      const ext = counts ? 'json' : format.value,
+        base = counts ? 'industrial-parts-counts' : 'industrial-parts';
       let blob;
       if (ext === 'xlsx') blob = writeWorkbook(Object.values(report(result, opts)));
       else if (ext === 'csv')
@@ -441,15 +444,45 @@ export function exportDialog(result, current) {
           type: 'text/csv;charset=utf-8',
         });
       else
-        blob = new Blob([JSON.stringify(jsonReport(result, opts), null, 2)], {
-          type: 'application/json',
-        });
+        blob = new Blob(
+          [JSON.stringify(counts ? statsReport(result) : jsonReport(result, opts), null, 2)],
+          {
+            type: 'application/json',
+          }
+        );
       download(blob, base + (ext === 'csv' ? '-' + current.view : '') + '.' + ext);
       toast(t('已生成导出文件。', 'Export generated.'));
     },
   });
   function explain() {
     $('save').disabled = format.value === 'csv' && !current.rows.length;
+    const counts = format.value === 'stats';
+    raw.disabled = counts || (format.value === 'csv' && current.view === 'summary');
+    if (raw.disabled) raw.checked = false;
+    disclosure.textContent = counts
+      ? t(
+          '小批量计数也可能透露业务情况。请在本机对比，分享前先检查。',
+          'Even counts can reveal business activity in a small batch. Compare locally and check before sharing.'
+        )
+      : t(
+          '默认省略原文。备注、工作表名及手动录入的信息仍可能含有客户资料，外发前请检查。',
+          'Source text is off by default. Check notes, worksheet names and manual fields for sensitive information before sharing.'
+        );
+    if (counts) {
+      const stats = statsReport(result);
+      note.textContent = t(
+        '全批 ' +
+          stats.rows +
+          ' 行，' +
+          stats.rowsWithMatch +
+          ' 行匹配规则或字典。仅保留行数、明细数和复核原因计数。省略型号、品牌、数量、原文、表名和备注。',
+        stats.rows +
+          ' rows, ' +
+          stats.rowsWithMatch +
+          ' with a rule or catalog match. Only batch counts and review flag counts are included. No codes, brands, quantities, input, sheet names or notes.'
+      );
+      return;
+    }
     note.textContent =
       format.value === 'csv'
         ? t(
@@ -471,21 +504,12 @@ export function exportDialog(result, current) {
               summarize(result.items).length +
               ' groups. Group totals exclude flagged and excluded entries.'
           );
-    raw.disabled = format.value === 'csv' && current.view === 'summary';
-    if (raw.disabled) raw.checked = false;
   }
   body.append(
     field(t('文件格式', 'File type'), format),
     note,
     el('label', 'check', raw, t('附上询价原文和原始识别线索', 'Include input lines and initial hints')),
-    el(
-      'small',
-      '',
-      t(
-        '默认省略原文。备注、工作表名及手动录入的信息仍可能含有客户资料，外发前请检查。',
-        'Source text is off by default. Check notes, worksheet names and manual fields for sensitive information before sharing.'
-      )
-    )
+    disclosure
   );
   format.onchange = explain;
   explain();

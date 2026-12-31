@@ -4,7 +4,9 @@ The standalone browser app runs locally without accounts, network access, extern
 
 - Use a trusted copy of the app. To reproduce the build, follow [the development instructions](CONTRIBUTING.md).
 - Open only spreadsheets you have permission to process. The importer limits ZIP expansion, rejects recognized macro projects and encrypted ZIP entries, and does not evaluate formulas. Unexpected or complex workbooks may be rejected.
-- Default exports omit original lines. They still include extracted identifiers, worksheet names, notes and manually supplied fields. Check them before sharing. Use synthetic examples in public discussions.
+- Check the local column preview before importing. It can display all fields. With mapped model or description columns, review text uses the product fields. A supplemental hit can include its source text. Free text and unmapped tables can contain whole lines. Contact detection is incomplete. Remove sensitive data before pasting or importing whenever possible.
+- Detailed exports omit original lines by default. They still include extracted identifiers, worksheet names, notes and manually supplied fields. Check them before sharing. Use synthetic examples in public discussions.
+- **Counts only · JSON** and CLI `--stats` emit batch counts with a fixed vocabulary. They omit item-level values, identifiers and notes. Small counts can still reveal business activity. Keep private comparisons local. The CLI rejects `--stats` together with `--raw` or `--csv`.
 - XLSX exports write strings as text cells. CSV and clipboard outputs prefix likely spreadsheet formulas with an apostrophe. Spreadsheet programs can still reinterpret text, dates or leading zeros. Prefer XLSX for part numbers.
 - The JavaScript API keeps original lines in memory for review. Use `jsonReport` when serializing results and inspect the output. See [the API documentation](docs/api.md).
 - A matched pattern is an aid to review. Verify order codes and engineering specifications against the current manufacturer documentation.

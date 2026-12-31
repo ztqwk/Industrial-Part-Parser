@@ -30,6 +30,14 @@ export const brands = [
   ['Pepperl+Fuchs', '倍加福', 'PEPPERL FUCHS', 'P+F'],
   ['Fuji Electric', '富士电机', '富士電機', 'FUJI'],
   ['Weintek', '威纶通', '威綸通', 'WEINVIEW'],
+  ['Baldor', '葆德', '保德', 'BALDOR-RELIANCE', 'BALDOR RELIANCE'],
+  ['Pro-face', '普洛菲斯', 'PROFACE', 'PRO FACE'],
+  ['FATEK', '永宏', '永宏电机'],
+  ['SEW-EURODRIVE', '赛威', 'SEW EURODRIVE', 'SEW'],
+  ['Avalue', '安勤', 'AVALUE TECHNOLOGY'],
+  ['Moog', '穆格'],
+  ['FANUC', '发那科', '法那科', '发那克'],
+  ['Bently Nevada', '本特利', 'BENTLY'],
 ];
 
 export const kinds = {
@@ -53,6 +61,13 @@ export const kinds = {
   protector: ['电动机保护器', 'Motor protector'],
   laser: ['激光传感器', 'Laser sensor'],
   vision: ['视觉传感器', 'Vision sensor'],
+  board: ['嵌入式主板', 'Embedded board'],
+  robot: ['机器人部件', 'Robot part'],
+  encoder: ['编码器', 'Encoder'],
+  flow: ['流量监控器', 'Flow monitor'],
+  monitor: ['状态监测模块', 'Condition monitor'],
+  cable: ['伺服线缆', 'Servo cable'],
+  hydraulic: ['液压伺服阀', 'Hydraulic servo valve'],
   other: ['未分类', 'Unclassified'],
 };
 
@@ -90,7 +105,7 @@ export const rules = [
     '6GK5005-0BA00-1AB2',
     /^6GK\d{4}-[A-Z0-9]{5}-[A-Z0-9]{4}$/,
   ],
-  ['si-ps', 'Siemens', 'power', '6EP', '6EP1332-1SH71', /^6EP\d{4}-[A-Z0-9]{5}(?:-[A-Z0-9]{4})?$/],
+  ['si-ps', 'Siemens', 'power', '6EP', '6EP1332-1SH71', /^6EP\d{4}-\d[A-Z]{2}\d{2}(?:-[A-Z0-9]{4})?$/],
   [
     'si-rt',
     'Siemens',
@@ -185,7 +200,7 @@ export const rules = [
     'servo',
     'MINAS',
     'MADLN15SG',
-    /^M[A-G]D(?:L[NST]|H[TN]|D[TN]|K[TN])\d{2}[A-Z0-9]{2,5}$/,
+    /^M(?:[A-G]D(?:L[NST]|H[TN]|D[TN]|K[TN])\d{2}[A-Z0-9]{2,5}|[FGH]D[HD]T[AB]\d[A-Z0-9]\d(?:[EFP]|\d{3})?)$/,
   ],
   [
     'pa-motor',
@@ -402,7 +417,312 @@ export const rules = [
   ],
   ['we-mt', 'Weintek', 'hmi', 'MT', 'MT8071IE', /^MT[68]\d{3}(?:IE|IP|IH|XE|XI|IH[0-9]|IE[0-9])$/],
   ['if-ig', 'ifm', 'proximity', 'IG', 'IG6210', /^IG(?:\d{4}|S\d{3})$/],
+  [
+    'si-fk',
+    'Siemens',
+    'motor',
+    'SIMOTICS 1FK7',
+    '1FK7064-7AF71-1UG0',
+    /^1FK7\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/,
+  ],
+  [
+    'si-fl',
+    'Siemens',
+    'motor',
+    'SIMOTICS 1FL6',
+    '1FL6042-1AF61-0AA1',
+    /^1FL6\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/,
+  ],
+  [
+    'si-ft6',
+    'Siemens',
+    'motor',
+    'SIMOTICS 1FT6',
+    '1FT6064-6AF71-4FG1',
+    /^1FT6\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/,
+  ],
+  [
+    'si-ft7',
+    'Siemens',
+    'motor',
+    'SIMOTICS 1FT7',
+    '1FT7064-5AF71-1BG0',
+    /^1FT7\d{3}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/,
+  ],
+  [
+    'si-au',
+    'Siemens',
+    'motion',
+    'SIMOTION D',
+    '6AU1435-2AD00-0AA0',
+    /^6AU14\d{2}-\d[A-Z]{2}\d{2}-\d[A-Z]{2}\d(?:-Z)?$/,
+  ],
+  [
+    'si-uf',
+    'Siemens',
+    'automation',
+    'SIMOCODE pro',
+    '3UF7000-1AU00-0',
+    /^3UF7\d{3}-\d[A-Z]{2}\d{2}-\d(?:[A-Z]{2}\d)?$/,
+  ],
+  [
+    'me-fxn',
+    'Mitsubishi Electric',
+    'plc',
+    'MELSEC FX1N / FX2N',
+    'FX1N-60MT-DSS',
+    /^FX[12]N-(?:16|24|32|40|48|60|64|80|128)M[RT]-(?:ES[S]?(?:\/UL)?|DSS?)$/,
+  ],
+  [
+    'me-gt1',
+    'Mitsubishi Electric',
+    'hmi',
+    'GOT1000 GT10',
+    'GT1020-LBDW',
+    /^GT10[23]0-L(?:BD|WD|BL)(?:W|-C)?$/,
+  ],
+  [
+    'me-hf',
+    'Mitsubishi Electric',
+    'motor',
+    'MELSERVO HF-KP',
+    'HF-KP43J-S13',
+    /^HF-KP\d{2,4}[A-Z]{0,2}(?:-S\d{1,3})?$/,
+  ],
+  ['pa-msmd', 'Panasonic', 'motor', 'MINAS MSMD', 'MSMD041P1A', /^MSMD\d{3}[A-Z]\d[A-Z0-9]{1,3}$/],
+  ['om-cqm', 'Omron', 'plc', 'SYSMAC CQM1 / CQM1H', 'CQM1H-CPU61', /^CQM1H?-CPU\d{2}(?:-[A-Z])?$/],
+  ['om-cqm-io', 'Omron', 'io', 'SYSMAC CQM1 I/O', 'CQM1-ID211', /^CQM1-(?:ID|IA|OD|OA|OC)\d{3}$/],
+  [
+    'ab-pf525',
+    'Allen-Bradley',
+    'drive',
+    'PowerFlex 525',
+    '25B-D1P4N104',
+    /^25B-[ABDE](?:\d{3}|\dP\d)N1[01]4$/,
+  ],
+  [
+    'ab-pf753',
+    'Allen-Bradley',
+    'drive',
+    'PowerFlex 753',
+    '20F11ND096AA0NNNNN',
+    /^20F11[A-Z]{2}(?:\d{3}|\dP\d)[A-Z]{2}0[A-Z]{5}$/,
+  ],
+  [
+    'ab-pf755',
+    'Allen-Bradley',
+    'drive',
+    'PowerFlex 755',
+    '20G11ND8P0AA0NNNNN',
+    /^20G11[A-Z]{2}(?:\d{3}|\dP\d)[A-Z]{2}0[A-Z]{5}$/,
+  ],
+  [
+    'ab-pf700s',
+    'Allen-Bradley',
+    'drive',
+    'PowerFlex 700S',
+    '20DD2P1A3EYNAEBSE',
+    /^20D[ABCDE](?:\d{3}|\dP\d)[A-Z]\d[A-Z]{8}$/,
+  ],
+  [
+    'abb-fmh',
+    'ABB',
+    'servo',
+    'MicroFlex',
+    'FMH2A03TR-EN23W',
+    /^FMH2A0[369]TR-[ER]N[24]3(?:W|[A-Z]{2})$/,
+  ],
+  ['abb-robot', 'ABB', 'robot', 'Robotics 3HAC', '3HAC029818-001', /^3HAC\d{6}-\d{3}$/],
+  [
+    'ba-bsm',
+    'Baldor',
+    'motor',
+    'BSM N / C',
+    'BSM100C-2250AA',
+    /^BSM(?:50|63|80|90|100|132)[NC]-[1-5]\d{2,3}[A-Z]{2,3}$/,
+  ],
+  ['ba-mt', 'Baldor', 'motor', 'MT DC servo', 'MT-4535-BTYCN', /^MT-4\d{3}-[A-Z]{5}$/],
+  [
+    'de-dop',
+    'Delta',
+    'hmi',
+    'DOP-100',
+    'DOP-103BQ',
+    /^DOP-1(?:03[BW]Q|05CQ|07(?:[BCDEIW]V|EG|H(?:E4[267]|S4[26])?)|08I[GS]|10(?:[CI]G|[CIW]S)|1[25][MW]X)$/,
+  ],
+  ['de-ecma', 'Delta', 'motor', 'ECMA', 'ECMA-C30401ES', /^ECMA-[A-Z]\d{5}[A-Z]{2}$/],
+  ['fu-np', 'Fuji Electric', 'io', 'MICREX-SX NP1X', 'NP1X1607-W', /^NP1X(?:16|32|64)\d{2}-[A-Z]{1,2}$/],
+  ['we-cmt', 'Weintek', 'hmi', 'cMT X', 'CMT3072X', /^CMT[23]\d{3}X$/],
+  ['pro-gp', 'Pro-face', 'hmi', 'GP4000', 'PFXGP4201TAD', /^PFXGP4[2-6]0[13]TAD[CRW]?$/],
+  [
+    'fa-fbs',
+    'FATEK',
+    'plc',
+    'FBs main unit',
+    'FBS-14MAT',
+    /^FBS-(?:10|14|20|24|32|40|60)M[AB][RT](?:[2-4])?(?:-[AD])?$/,
+  ],
+  [
+    'sew-mdx',
+    'SEW-EURODRIVE',
+    'drive',
+    'MOVIDRIVE B',
+    'MDX61B0005-5A3-4-00',
+    /^MDX6[01]B\d{4}-[25][A0]3-4-0[0T](?:\/L)?$/,
+  ],
+  [
+    'sew-mc',
+    'SEW-EURODRIVE',
+    'drive',
+    'MOVITRAC B',
+    'MC07B0003-2B1-4-00',
+    /^MC07B\d{4}-[25][AB0][13]-4-0[0T]$/,
+  ],
+  [
+    'av-ecm',
+    'Avalue',
+    'board',
+    'ECM embedded SBC',
+    'ECM-APL2-B',
+    /^ECM-(?:[A-Z]{3}\d(?:-[AB])?|[A-Z]{2}\d{3})$/,
+  ],
+  ['me-det', 'Mitsubishi Electric', 'encoder', 'MELDAS OSA / OSE', 'OSA105-ET', /^OS[AE]10[45]-ET$/],
+  ['if-si', 'ifm', 'flow', 'SI flow monitor', 'SI5100', /^SI[568]\d{3}$/],
+  [
+    'fu-np-f',
+    'Fuji Electric',
+    'automation',
+    'MICREX-SX NP1F',
+    'NP1F-HC2MR1',
+    /^NP1F-(?:HC2(?:MR1?)?|HC8|HD2A|HD4|HP2|MP2)$/,
+  ],
+  [
+    'se-bch',
+    'Schneider Electric',
+    'motor',
+    'Lexium BCH',
+    'BCH0401O02A1C',
+    /^BCH(?:040|060|080|100|130|180)[1-5][MNO][01]2[A-Z]1C$/,
+  ],
+  ['mo-d66', 'Moog', 'hydraulic', 'D660 servo valves', 'D661-2745E', /^D66[12]-[24]\d{3}E?$/],
+  ['se-lxm', 'Schneider Electric', 'servo', 'Lexium 23', 'LXM23DU04M3X', /^LXM23[AD]U\d{2}M3X$/],
+  [
+    'se-bch2',
+    'Schneider Electric',
+    'motor',
+    'Lexium BCH2',
+    'BCH2LF0731CA5C',
+    /^BCH2[LM][A-Z][A-Z0-9]\d{3}[A-Z][A-Z0-9][56]C$/,
+  ],
+  [
+    'fa-amp',
+    'FANUC',
+    'motion',
+    'A06B drive modules',
+    'A06B-6117-H101',
+    /^A06B-6\d{3}-H\d{3}(?:#H\d{3})?$/,
+  ],
+  [
+    'fa-motor',
+    'FANUC',
+    'motor',
+    'A06B servo motors',
+    'A06B-0212-B000',
+    /^A06B-0\d{3}-B\d{3}(?:#\d{4})?$/,
+  ],
+  [
+    'bn-tdi',
+    'Bently Nevada',
+    'network',
+    'TDI module 3500/22M',
+    '3500/22-01-04-01',
+    /^3500\/22(?:M|-01-0[1-4]-0[01])$/,
+  ],
+  [
+    'bn-42',
+    'Bently Nevada',
+    'monitor',
+    '3500/42M monitor',
+    '3500/42-02-00',
+    /^3500\/42(?:M|-(?:0[1-7]|09|10)-0[0-2])$/,
+  ],
+  [
+    'ab-750-io',
+    'Allen-Bradley',
+    'io',
+    'PowerFlex 750 I/O',
+    '20-750-1133C-1R2T',
+    /^20-750-(?:113(?:2[CD]-2R|3C-1R2T)|226(?:2[CD]-2R|3C-1R2T)(?:-XT)?)$/,
+  ],
+  [
+    'ab-750-net',
+    'Allen-Bradley',
+    'network',
+    'PowerFlex 750 communications',
+    '20-750-PNET2P',
+    /^20-750-(?:20COMM(?:-ER)?|[DC]NET|PBUS|PNET(?:2P)?|BNETIP|ENET(?:R|2P)|USC-XT)$/,
+  ],
+  [
+    'ab-750-feedback',
+    'Allen-Bradley',
+    'automation',
+    'PowerFlex 750 feedback',
+    '20-750-DENC-1-XT',
+    /^20-750-(?:D?ENC|UFB)-1(?:-XT)?$/,
+  ],
+  [
+    'se-vw3m',
+    'Schneider Electric',
+    'cable',
+    'Lexium 32 cables',
+    'VW3M5103R750',
+    /^VW3M(?:(?:510[1-5]|8102)R(?:30|50|100|150|200|250|500|750)|(?:5101|8102)R15|(?:5100|8100)R(?:30|50|100|150|250)|530[1-5]R(?:250|500|1000)|5300R1000|811[12]R10|8221R1000)$/,
+  ],
+  [
+    'fu-np-cpu',
+    'Fuji Electric',
+    'plc',
+    'MICREX-SX SPH CPU',
+    'NP1PM-256E',
+    /^NP1P(?:H-(?:08|16)|S-(?:32R?|74[RD]|117R|245R)|M-(?:48[RE]|256[EH]|048[RE]N)|U-(?:(?:048|256)EN?|(?:096|128)EN))$/,
+  ],
+  [
+    'de-tp',
+    'Delta',
+    'hmi',
+    'TP04P / TP70P',
+    'TP04P-22XA1T',
+    /^TP(?:(?:04|70)P-(?:(?:16|32)TP|22XA|21EX)1[RT]|04P-20EXL1T|70P-211LC1T)$/,
+  ],
 ].map(([id, brand, kind, family, example, pattern]) => ({ id, brand, kind, family, example, pattern }));
+
+// Keep nonstandard variants intact and visible, but never add them directly to totals.
+export function needsOptionCheck(id, model) {
+  if (id === 'de-dop') return model.endsWith('H');
+  if (id.startsWith('bn-')) return model.endsWith('M');
+  if (id.startsWith('si-')) return model.endsWith('-Z');
+  if (id === 'abb-fmh') return !model.endsWith('3W');
+  if (id === 'ba-bsm') return /[A-Z]{3}$/.test(model);
+  if (id === 'pa-driver') return /^M[FGH]D[HD]T[AB]/.test(model) && model.length > 10;
+  if (id === 'av-ecm') return /^ECM-[A-Z]{2}\d{3}$/.test(model);
+  return false;
+}
+
+// A single lookalike may explain a miss. Offer a check, never substitute it in user data.
+const lookalikes = new Map([
+  ['O', '0'],
+  ['0', 'O'],
+  ['I', '1'],
+  ['1', 'I'],
+]);
+export function hasLookalike(code) {
+  if (code.length < 5 || code.length > 32) return false;
+  for (let i = 0; i < code.length; i++) {
+    const swap = lookalikes.get(code[i]);
+    if (swap && matchRule(code.slice(0, i) + swap + code.slice(i + 1))) return true;
+  }
+  return false;
+}
 
 export function matchRule(code) {
   return rules.find(r => r.pattern.test(code));

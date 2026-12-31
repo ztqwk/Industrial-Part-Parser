@@ -12,6 +12,13 @@ const units = {
   m: 'METRES|METRE|METERS|METER|米|M',
   kg: 'KGS|KG|千克|公斤',
 };
+// Fold only recognized optional plurals. Do not strip arbitrary parenthesized text.
+export function foldPlurals(value) {
+  return value
+    .replace(/(PIECE|UNIT|PC|SET|KIT|PAIR|PACK|ROLL|METRE|METER)\(S\)(?![A-Z0-9])/g, '$1S')
+    .replace(/BOX\(ES\)(?![A-Z0-9])/g, 'BOXES');
+}
+
 const unitMap = new Map(Object.entries(units).flatMap(([k, v]) => v.split('|').map(a => [a, k])));
 const unitPattern =
   '(?:' + [...unitMap.keys()].sort((a, b) => b.length - a.length).join('|') + ')(?![A-Z0-9])';
@@ -34,14 +41,15 @@ const cellPattern = new RegExp(
 );
 const range =
   /(?:^|[^A-Z0-9])\d+(?:\.\d+)? *[-~至到\/] *\d+|(?:^|[^\d])[-+] *\d+ *(?:PCS?|件|台|套|个|只|SETS?)/;
-export const normalizeUnit = raw => unitMap.get(clean(raw)) || clean(raw).toLowerCase();
+export const normalizeUnit = raw => unitMap.get(foldPlurals(clean(raw))) || clean(raw).toLowerCase();
+export const knownUnit = key => Object.hasOwn(units, key);
 export const validQty = qty =>
   Number.isFinite(qty) && qty > 0 && qty <= 999999999 && /^\d+(?:\.\d{1,6})?$/.test(String(qty));
 const number = raw => Number(raw.replaceAll(',', ''));
 const empty = issue => ({ qty: null, unit: '', issues: [issue] });
 
 export function readQtyCell(raw, rawUnit = '') {
-  const cell = clean(raw);
+  const cell = foldPlurals(clean(raw));
   const unit = normalizeUnit(rawUnit);
   if (!cell) return { ...empty('missingQty'), unit };
   const m = cell.match(cellPattern);
@@ -49,15 +57,20 @@ export function readQtyCell(raw, rawUnit = '') {
   const suffix = normalizeUnit(m[2]);
   const issues = [];
   if (suffix && unit && suffix !== unit) issues.push('unitConflict');
-  if (unit && !Object.hasOwn(units, unit)) issues.push('unfamiliarUnit');
+  if (unit && !knownUnit(unit)) issues.push('unfamiliarUnit');
   return { qty: number(m[1]), unit: unit || suffix, issues };
 }
+
+// A package size, recurring demand or an alternative count is not a definite order.
+const rateOrChoice =
+  /每 *(?:一|个|個)? *(?:箱|盒|包|套|组|組|卷|月|周|年|天)|\/ *(?:箱|盒|包|套|组|組|卷|月|周|年|天)|(?:\b(?:PER|EACH) +|\/ *)(?:BOX|CARTON|CASE|PACK|KIT|SET|ROLL|DAY|WEEK|MONTH|YEAR)\b|(?:\d|件|台|个|只|套|箱|盒|包|PCS?\b|PIECES?\b|UNITS?\b|SETS?\b|EA\b) *(?:\bOR\b|或) *\d/;
 
 // Extract all explicitly associated amounts from a line with model spans already masked.
 export function readAmounts(gap) {
   const amounts = [];
   // Commas separating fields are independent from thousands separators.
-  const text = clean(gap)
+  const text = foldPlurals(clean(gap))
+    .replace(/\b\d+(?:\.\d+)? *[-/] *\d+(?:\.\d+)? *(?:KHZ|HZ|VAC|VDC|V|RPM|KW|MA)\b/g, ' ')
     .replace(/,(?= |[A-Z]|$)/g, ' ')
     .replace(/(?<!\d),(?=\d)/g, ' ');
   for (const m of text.matchAll(explicit)) {
@@ -74,6 +87,7 @@ export function readAmounts(gap) {
       issues: invalid ? ['invalidQty'] : [],
     });
   }
+  if (amounts.length && rateOrChoice.test(text)) return [empty('ambiguousQty')];
   return amounts;
 }
 

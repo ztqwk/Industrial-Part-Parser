@@ -1,5 +1,6 @@
 import { brands, rules, limits, ParseError } from './index.js';
 import { icon } from './icons.js';
+import { mappedCells } from './table.js';
 import { lang, setLanguage, t, translatePage } from './language.js';
 import { $, error, name, toast } from './ui.js';
 import { readFile, mapFile, parseSource } from './import.js';
@@ -126,7 +127,15 @@ function commit(next, output, isDemo = false) {
   loadId++;
   area.readOnly = !!next.rows;
   area.value = next.rows
-    ? next.rows.map(r => r.cells.join('  |  ').replace(/[\r\n]/g, ' ')).join('\n')
+    ? next.rows
+        .map((r, i) =>
+          i < next.mapping.header
+            ? ''
+            : mappedCells(r.cells, next.mapping)
+                .join('  |  ')
+                .replace(/[\r\n]/g, ' ')
+        )
+        .join('\n')
     : next.text;
   area.scrollLeft = 0;
   area.scrollTop = 0;
