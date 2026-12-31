@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-__SCRIPT_HASH__'; style-src 'sha256-__STYLE_HASH__'; connect-src 'none'; object-src 'none'"
+    />
+    <meta
+      name="description"
+      content="Review industrial automation part numbers in purchase requests, in your browser."
+    />
+    <title>Industrial Part Parser · 工业自动化型号识别</title>
+    <!-- __LICENSE__ -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd041'/%3E%3Cpath d='M5 8h4v16H5zm6 0h2v16h-2zm4 0h6v16h-6zm8 0h3v16h-3z'/%3E%3C/svg%3E"
+    />
+    <!-- INLINE_STYLES -->
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <div class="logo">
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <rect width="42" height="42" rx="10" fill="#ffce39" />
+            <path
+              d="M8 15V9h7m12 0h7v6m0 12v6h-7M8 27v6h7"
+              fill="none"
+              stroke="#17252e"
+              stroke-width="2.6"
+            />
+            <path d="M12 15h3v12h-3zm5 0h2v12h-2zm4 0h5v12h-5zm7 0h2v12h-2z" fill="#17252e" /></svg
+          ><span>Part Parser</span>
+        </div>
+        <nav>
+          <button id="work" class="on" data-i="work"></button
+          ><button id="ruleNav"><i data-icon="book"></i><span data-i="rules"></span></button>
+        </nav>
+        <div class="tools">
+          <span class="local"><i data-icon="shield"></i><span data-i="offline"></span></span>
+          <button id="help" class="quiet"><i data-icon="help"></i><span data-i="help"></span></button
+          ><button class="quiet" id="language">
+            <i data-icon="globe"></i><span id="langText">EN</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1 data-i="heading"></h1>
+          <p data-i="lead"></p>
+        </div>
+        <div class="blueprint" aria-hidden="true">__DIAGRAM__</div>
+      </section>
+      <div class="workspace">
+        <aside>
+          <section class="panel input" id="inputPanel">
+            <div class="panelhead">
+              <h2 data-i="source"></h2>
+              <span class="tag" id="sampleFlag" data-i="example"></span>
+              <button class="plain push" id="clear">
+                <i data-icon="trash"></i><span data-i="clear"></span>
+              </button>
+            </div>
+            <button class="drop" id="upload">
+              <span class="fileicon"><i data-icon="upload"></i></span>
+              <span><b data-i="choose"></b><small>XLSX · CSV · TSV · TXT</small></span>
+            </button>
+            <input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt" hidden />
+            <div class="sourcebar">
+              <label for="sourceText" id="srcLabel" data-i="paste"></label>
+              <button class="plain" id="sample">
+                <i data-icon="reset"></i><span data-i="sample"></span>
+              </button>
+              <button class="plain" id="remap" hidden>
+                <i data-icon="adjust"></i><span data-i="remap"></span>
+              </button>
+            </div>
+            <div class="editor">
+              <div id="gutter" aria-hidden="true"></div>
+              <textarea
+                id="sourceText"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="off"
+                wrap="off"
+              ></textarea>
+            </div>
+            <div class="entryfoot">
+              <span id="lineCount"></span><span class="keys" id="shortcut"></span>
+            </div>
+            <button id="parse" class="primary">
+              <i data-icon="scan"></i><span data-i="parse"></span><i data-icon="right"></i>
+            </button>
+            <p id="error" role="alert" hidden></p>
+          </section>
+          <button class="catalog panel" id="catalog">
+            <i data-icon="db"></i><span><b data-i="catalog"></b><small id="catalogNote"></small></span
+            ><i data-icon="chevron"></i>
+          </button>
+        </aside>
+        <section class="panel results" id="results" aria-labelledby="resultTitle">
+          <div class="panelhead">
+            <h2 id="resultTitle" data-i="results"></h2>
+            <button class="button push" id="copy">
+              <i data-icon="copy"></i><span data-i="copy"></span>
+            </button>
+            <button class="button dark" id="export">
+              <i data-icon="download"></i><span data-i="export"></span><i data-icon="down"></i>
+            </button>
+          </div>
+          <div class="tabs" id="tabs"></div>
+          <div class="row filter">
+            <label class="search"
+              ><i data-icon="search"></i><input type="search" id="search" autocomplete="off"
+            /></label>
+            <select id="brandFilter"></select>
+            <button class="plain push" id="add">
+              <i data-icon="plus"></i><span data-i="add"></span>
+            </button>
+          </div>
+          <div id="hint" class="hint" hidden></div>
+          <div id="grid" class="grid">
+            <table>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div id="empty" hidden></div>
+          </div>
+          <div id="pager">
+            <span id="count" aria-live="polite"></span>
+            <div class="row">
+              <button class="square" id="prev"><i data-icon="left"></i></button><span id="page"></span
+              ><button class="square" id="next"><i data-icon="chevron"></i></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span><i data-icon="info"></i><span data-i="caution"></span></span
+        ><span>Industrial Part Parser &nbsp; v__VERSION__ &nbsp; / &nbsp; MIT</span>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <form id="modalForm" method="dialog" autocomplete="off">
+        <header class="dialogtitle">
+          <h2 id="modalTitle"></h2>
+          <button type="button" id="close" class="square"><i data-icon="close"></i></button>
+        </header>
+        <div id="modalBody"></div>
+        <p id="modalError" role="alert" hidden></p>
+        <div id="modalFoot"></div>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <noscript>请启用 JavaScript 以运行本地识别工具。 Enable JavaScript to parse files locally.</noscript>
+    <!-- INLINE_SCRIPT -->
+  </body>
+</html>

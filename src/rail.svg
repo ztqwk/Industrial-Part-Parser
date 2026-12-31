@@ -1,0 +1,29 @@
+<svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="1" cy="1" r=".9" fill="#cbd3da"/></pattern>
+  <g id="port" fill="#ecf0f3"><path d="M0 0h8v9H0z"/><circle cx="4" cy="4.5" r="1.7" fill="#91a0aa" stroke="none"/></g>
+  <g id="vents"><path d="M0 0h2m2 0h2m2 0h2m2 0h2m2 0h2m2 0h2" stroke-width="2.4"/></g>
+  <g id="terminal">
+    <path d="M0 1h33v73H0Z" fill="#fcfdfe"/><path d="M33 1l9-6v72l-9 7Z" fill="#d6dfe6"/>
+    <path d="M0 1l9-6h33l-9 6Z" fill="#e7edf1"/>
+    <use href="#port" x="4" y="5"/><use href="#port" x="12" y="5"/><use href="#port" x="20" y="5"/>
+    <path d="M4 17h24v6H4zm0 9h24v21H4z" fill="#e6ecf0"/>
+    <path d="M9 31h3m3 0h3m3 0h3M9 36h3m3 0h3m3 0h3M9 41h3m3 0h3m3 0h3" stroke-width="1.6"/>
+    <use href="#vents" x="5" y="54"/><use href="#port" x="4" y="61"/><use href="#port" x="12" y="61"/><use href="#port" x="20" y="61"/>
+  </g>
+</defs>
+<rect width="360" height="120" fill="url(#dots)"/>
+<g stroke="#b5c0c8" stroke-width=".95"><path d="M4 50h64l15-18h48M27 79h44l15 14h41m115-62h40l15 17h47M231 89h43l13-11h67"/><circle cx="4" cy="50" r="2.8"/><circle cx="27" cy="79" r="2.8"/><circle cx="344" cy="48" r="2.8"/><circle cx="354" cy="78" r="2.8"/></g>
+<g stroke="#778a99" stroke-width="1.1">
+<path d="M60 52h250v21H60Z" fill="#e6edf1"/><path d="M60 57h250M60 68h250m-241-5h15m207 0h10" />
+<g transform="translate(97 24)">
+<path d="M0 0h72v76H0z" fill="#fefefe"/><path d="M0 0l11-7h71L72 0Z" fill="#e7edf1"/><path d="M72 0l10-7v76l-10 7Z" fill="#d6dfe6"/>
+<path d="M6 6h60v10H6z" fill="#ffdb6e"/><path d="M6 23h28v27H6z" fill="#ebf2f4"/><path d="M12 30h12m-12 5h17m-17 5h8"/>
+<path d="M40 23h26v27H40z" fill="#dfe7ea"/><path d="M44 27h18v11H44z" fill="#fcfdfe"/><circle cx="47" cy="44" r="1.3" fill="#f5bd25"/><path d="M52 44h9"/>
+<use href="#vents" x="7" y="57"/><use href="#vents" x="41" y="57"/>
+<path d="M7 62h58v10H7z" fill="#d9e3e8"/><path d="M13 65v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4"/>
+</g>
+<use href="#terminal" x="179" y="24"/><use href="#terminal" x="215" y="24"/><use href="#terminal" x="251" y="24"/>
+<path fill="#ffda65" d="M219 41h24v6h-24z"/>
+</g><path d="M87 32V12h19m181 0h17v20M87 90v19h19m181 0h17V90" stroke="#d59e1b" stroke-width="2"/>
+</svg>
