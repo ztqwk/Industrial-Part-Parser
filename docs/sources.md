@@ -1,8 +1,8 @@
 # Manufacturer references / 厂商资料
 
-Each link opens a manufacturer's product page, catalog or technical sheet. Some product families include discontinued variants. The sample codes illustrate the syntax in [rules.js](../src/rules.js). A match does not establish availability, authenticity, compatibility or electrical ratings. The app never requests these pages at runtime.
+Links point to product pages, catalogs and technical manuals. Third-party manual hosts are noted below. Some product families include discontinued variants. The sample codes illustrate the syntax in [rules.js](../src/rules.js). A match does not establish availability, authenticity, compatibility or electrical ratings. The app never requests these pages at runtime.
 
-以下链接对应厂商的产品页、样本或技术手册，仅用于核对编码形式。个别系列已停产。型号规则无法判断供货状态、真伪、技术兼容性或额定参数。工具运行时不会访问这些网站。
+以下链接对应厂商的产品页、样本或技术手册，仅用于核对编码形式。FANUC 手册由第三方网站托管。个别系列已停产。型号规则无法判断供货状态、真伪、技术兼容性或额定参数。工具运行时不会访问这些网站。
 
 † A family-level reference. Its options illustrate how a code is assembled. The example is a parser fixture, not a verified sellable combination. 标注 † 的资料用于核对系列编码结构，示例中的完整选项组合未经原厂逐项确认。
 
@@ -65,9 +65,61 @@ Each link opens a manufacturer's product page, catalog or technical sheet. Some 
 | `fu-frn` | Fuji Electric | FRENIC | [FRN0005C2S-4E](https://americas.fujielectric.com/files/FRENIC-Mini%20%20Instruction%20Manual.pdf#page=18) |
 | `we-mt` | Weintek | MT | [MT8071IE](https://www.weintek.com/Download/EndOfLife) |
 | `if-ig` | ifm | IG | [IG6210](https://media.ifm.com/dam/01a0f724-8c90-7084-820b-d707f8ee964b/Original/IG6210-01_EN-GB.pdf#page=2) |
+| `si-fk` | Siemens | SIMOTICS 1FK7 | [1FK7064-7AF71-1UG0](https://sieportal.siemens.com/en-ww/products-services/detail/1FK7064-7AF71-1UG0) |
+| `si-fl` | Siemens | SIMOTICS 1FL6 | [1FL6042-1AF61-0AA1](https://sieportal.siemens.com/ja-jp/products-services/detail/1FL6042-1AF61-0AA1) |
+| `si-ft6` | Siemens | SIMOTICS 1FT6 | [1FT6064-6AF71-4FG1](https://sieportal.siemens.com/en-ww/products-services/detail/1FT60646AF714FG1) |
+| `si-ft7` | Siemens | SIMOTICS 1FT7 | [1FT7064-5AF71-1BG0](https://sieportal.siemens.com/en-ww/products-services/detail/1FT70645AF711BG0) |
+| `si-au` | Siemens | SIMOTION D | [6AU1435-2AD00-0AA0](https://sieportal.siemens.com/en-cl/products-services/detail/6AU14352AD000AA0) |
+| `si-uf` | Siemens | SIMOCODE pro | [3UF7000-1AU00-0](https://support.industry.siemens.com/cs/attachments/download/109743951/Manual_Collection_SIMOCODE_pro_2023-02_EN_202303141638542509.pdf#page=20) |
+| `me-fxn` | Mitsubishi Electric | MELSEC FX1N / FX2N | [FX1N-60MT-DSS](https://no-fa.mitsubishielectric.com/fa/no_en/support/Product-Life-Cycle-Information?redirect_from_legacy=1) |
+| `me-gt1` | Mitsubishi Electric | GOT1000 GT10 | [GT1020-LBDW](https://us.mitsubishielectric.com/fa/en/support/technical-support/knowledge-base/getdocument/?docid=3E26SJWH3ZZR-38-31#page=2) |
+| `me-hf` | Mitsubishi Electric | MELSERVO HF-KP | [HF-KP43J-S13](https://emea-fa.mitsubishielectric.com/fa/products/drv/servo/allservomotors/hf-kp43j-s13.html) |
+| `pa-msmd` | Panasonic | MINAS MSMD | [MSMD041P1A](https://industry.panasonic.com/ap/en/products/motor/fa-motor/ac-servo/number/msmd041p1a) |
+| `om-cqm` | Omron | SYSMAC CQM1 / CQM1H | [CQM1H-CPU61](https://www.ia.omron.com/data_sheet/cat/ns_series_dsheet_gwv405-e1-01.pdf#page=32) |
+| `om-cqm-io` | Omron | SYSMAC CQM1 I/O | [CQM1-ID211](https://www.ia.omron.com/support/models/en/EN_FA.pdf#page=7) |
+| `ab-pf525` | Allen-Bradley | PowerFlex 525 | [25B-D1P4N104](https://www.rockwellautomation.com/en-us/products/details.25b-d1p4n104.html) |
+| `ab-pf753` | Allen-Bradley | PowerFlex 753 | [20F11ND096AA0NNNNN](https://www.rockwellautomation.com/en-us/products/details.20F11ND096AA0NNNNN.html) |
+| `ab-pf755` | Allen-Bradley | PowerFlex 755 | [20G11ND8P0AA0NNNNN](https://www.rockwellautomation.com/en-us/products/details.20G11ND8P0AA0NNNNN.html) |
+| `ab-pf700s` | Allen-Bradley | PowerFlex 700S | [20DD2P1A3EYNAEBSE](https://www.rockwellautomation.com/en-us/products/details.20DD2P1A3EYNAEBSE.html) |
+| `abb-fmh` | ABB | MicroFlex | [FMH2A03TR-EN23W](https://library.e.abb.com/public/7932c9ead1024a58b6d647c0dec1ca2c/LT0188A04.pdf#page=1) |
+| `abb-robot` | ABB | Robotics 3HAC | [3HAC029818-001](https://new.abb.com/products/robotics/campaigns/spare-parts/dsqc663-hv-mdu) |
+| `ba-bsm` | Baldor | BSM N / C | [BSM100C-2250AA](https://www.baldor.com/catalog/BSM100C-2250AA) |
+| `ba-mt` | Baldor | MT DC servo | [MT-4535-BTYCN](https://www.baldor.com/catalog/MT-4535-BTYCN) |
+| `de-dop` | Delta | DOP-100 | [DOP-103BQ](https://www.deltaww.com/IA/downloadcenter/catalogue/3.Control/DOP-100/DELTA_IA-HMI-DOP-100_C_EN_20200109_web.pdf#page=31) |
+| `de-ecma` | Delta | ECMA | [ECMA-C30401ES](https://iacommunication.deltaww.com/enews/en/200805/06.htm) |
+| `fu-np` | Fuji Electric | MICREX-SX NP1X | [NP1X1607-W](https://www.fujielectric.com/products/drives_inverters/plc/product_series/sph_product_information_inout.html) |
+| `we-cmt` | Weintek | cMT X | [CMT3072X](https://dl.weintek.com/public/cMT/eng/Datasheet/cMT3072X_Datasheet_ENG.pdf#page=1) |
+| `pro-gp` | Pro-face | GP4000 | [PFXGP4201TAD](https://www.pro-face.com/otasuke/files/manual/gpproex/new/refer/mergedProjects/welcome/setup_mm_gp4000.htm) |
+| `fa-fbs` | FATEK | FBs main unit | [FBS-14MAT](https://file.fatek.com/en/PLC/FBs/Document/FBs_PLC_Catalog_en.pdf#page=12) |
+| `sew-mdx` | SEW-EURODRIVE | MOVIDRIVE B | [MDX61B0005-5A3-4-00](https://download.sew-eurodrive.com/download/pdf/17099226.pdf#page=8) † |
+| `sew-mc` | SEW-EURODRIVE | MOVITRAC B | [MC07B0003-2B1-4-00](https://download.sew-eurodrive.com/download/html/31960413/en-EN/14881035.html) |
+| `av-ecm` | Avalue | ECM embedded SBC | [ECM-APL2-B](https://www.avalue.com/en/product/Industrial-Embedded-Motherboard/35-SBC/ECM-APL2-B) |
+| `me-det` | Mitsubishi Electric | MELDAS OSA / OSE | [OSA105-ET](https://dl.mitsubishielectric.com/dl/fa/document/manual/cnc/bnp-c3040%28eng%29/bnp-c3040%28eng%29e.pdf#page=90) |
+| `if-si` | ifm | SI flow monitor | [SI5100](https://www.ifm.com/gb/en/product/SI5100) |
+| `fu-np-f` | Fuji Electric | MICREX-SX NP1F | [NP1F-HC2MR1](https://www.fujielectric.com/products/drives_inverters/plc/product_series/sph_product_information_positioningcontrol.html) |
+| `se-bch` | Schneider Electric | Lexium BCH | [BCH0401O02A1C](https://download.se.com/doc/DIA7ED2120402EN/Catalog%20Lexium%2023%20Plus%20Servo%20drives%20and%20servo%20motors%20from%200.1%20to%207.5%20kW%20English-April%202012.pdf#page=17) |
+| `mo-d66` | Moog | D660 servo valves | [D661-2745E](https://www.moog.com/content/dam/moog/literature/ICD/d660seriesvalves.pdf#page=26) |
+| `se-lxm` | Schneider Electric | Lexium 23 | [LXM23DU04M3X](https://www.se.com/id/en/faqs/FA309732/) |
+| `se-bch2` | Schneider Electric | Lexium BCH2 | [BCH2LF0731CA5C](https://iportal.se.com/Contents/docs/SQD-BCH2LF0731CA5C_USER%20GUIDE.PDF#page=23) † |
+| `fa-amp` | FANUC | A06B drive modules | [A06B-6117-H101](https://acmerevival.com/wp-content/uploads/2021/12/b-65282en_06.pdf#page=79) |
+| `fa-motor` | FANUC | A06B servo motors | [A06B-0212-B000](https://www.mroelectric.com/static/app/product/pdfs/A06B-0128-B675-0008.pdf#page=80) † |
+| `bn-tdi` | Bently Nevada | TDI module 3500/22M | [3500/22-01-04-01](https://dam.bakerhughes.com/m/3067f290d79c13de/original/3500-22M-Transient-Data-Interface-Module-Datasheet-161581-pdf.pdf#page=8) † |
+| `bn-42` | Bently Nevada | 3500/42M monitor | [3500/42-02-00](https://dam.bakerhughes.com/m/20b1fd1cd261c09f/original/3500-42M-Proximitor-Seismic-Monitor-Datasheet-143694-pdf.pdf#page=15) † |
+| `ab-750-io` | Allen-Bradley | PowerFlex 750 I/O | [20-750-1133C-1R2T](https://literature.rockwellautomation.com/idc/groups/literature/documents/ct/20-ct001_-en-e.pdf#page=2) |
+| `ab-750-net` | Allen-Bradley | PowerFlex 750 communications | [20-750-PNET2P](https://literature.rockwellautomation.com/idc/groups/literature/documents/ct/20-ct001_-en-e.pdf#page=2) |
+| `ab-750-feedback` | Allen-Bradley | PowerFlex 750 feedback | [20-750-DENC-1-XT](https://literature.rockwellautomation.com/idc/groups/literature/documents/ct/20-ct001_-en-e.pdf#page=2) |
+| `se-vw3m` | Schneider Electric | Lexium 32 cables | [VW3M5103R750](https://download.se.com/files?p_Doc_Ref=DIA7ED2140501EN#page=37) |
+| `fu-np-cpu` | Fuji Electric | MICREX-SX SPH CPU | [NP1PM-256E](https://www.fujielectric.com/products/plc/lineup/sph/spec_cpu.html) · [SPH3300 and SPH2200](https://www.fujielectric.com/products/drives_inverters/plc/product_series/sph_3300-2200_specification.html) |
+| `de-tp` | Delta | TP04P / TP70P | [TP04P-22XA1T](https://filecenter.deltaww.com/Products/download/06/060301/Catalogue/DELTA_IA-PLC_DVP_TP_C_EN_20231023.pdf#page=47) |
+
+The [Delta DOPSoft manual](https://filecenter.deltaww.com/Products/download/06/060302/Manual/DELTA_IA-HMI_DOPSoft_UM_EN_20211230.pdf#page=14) lists additional DOP-100 options, including handheld models. Check the complete option code on the nameplate.
+
+FANUC sources are third-party copies of manufacturer manuals B-65282EN/06 and B-65262EN/06. The Bently Nevada examples combine options from the ordering tables. A module name ending in `M` alone requires review.
 
 ## Further examples used in tests
 
 [6ES7211-1AE40-0XB0](https://sieportal.siemens.com/en-eg/products-services/detail/6ES7211-1AE40-0XB0) · [FX3U-64MT/ES](https://www.mitsubishielectric.com/fa/products/faspec/point.page?formNm=FX3U-_M-E-_FX3U-64MT%2FES_92&kisyu=%2Fplc_fx&lang=2) · [LC1D18BD](https://www.se.com/uk/en/product/LC1D18BD/tesys-d-contactor-3p3-no-ac3-440-v-18-a-24-v-dc-coil/) · [FS-N12P](https://www.keyence.com/products/sensor/fiber-optic/fs-n/models/fs-n12p/) · [CP1L-M40DR-A](https://www.ia.omron.com/products/family/1916/lineup.html) · [MBDHT2510](https://industry.panasonic.com/ap/en/products/motor/fa-motor/ac-servo_driver/number/mbdht2510)
+
+Additional references for option formats include the [Baldor BSM motor code chart](https://www.baldor.com/mvc/DownloadCenter/Files/9AKK106417#page=59) and Panasonic MINAS [A4](https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo_driver/number/mfddtb3a2f) and [A5](https://industry.panasonic.com/global/en/products/motor/fa-motor/ac-servo_driver/number/mfdhtb3a2e) drives. An unverified variant marked for review must be checked against the full ordering information. The parser does not certify option combinations.
 
 All quantities, requests, line numbers, conflicts and sample company names in the test data are synthetic. Product identifiers and marks belong to their respective owners. No affiliation or endorsement is implied.
