@@ -79,15 +79,15 @@ export function readDelimited(input, separator = ',') {
 }
 
 const qtyHeading =
-  /^(?:数量|采购数量|需求数量|询价数量|订购数量|订货数量|要求数量|需求量|用量|qty|quantity|qtyreqd|requestedqty|requiredqty|orderqty)(pcs?|pieces?|ea|units?|sets?|pairs?|kits?|box(?:es)?|packs?|rolls?|kg|m|个|只|件|台|块|支|片|套|套件|组|对|双|箱|盒|包|卷|米|千克|公斤)?$/;
+  /^(?:数量|采购数量(?:及单位|和单位)?|数量及单位|数量和单位|需求数量|询价数量|订购数量|订货数量|要求数量|需求量|用量|qty(?:and)?unit|quantity(?:and)?unit|qty|quantity|qtyreqd|requestedqty|requiredqty|orderqty)(pcs?|pieces?|ea|units?|sets?|pairs?|kits?|box(?:es)?|packs?|rolls?|kg|m|个|只|件|台|块|支|片|套|套件|组|对|双|箱|盒|包|卷|米|千克|公斤)?$/;
 const headers = {
   model:
-    /^(?:型号|型号规格|规格型号|产品型号|订货型号|设备型号|物料型号|订货号|产品编号|零件号|原厂型号|料号|货号|规格|mpn|pn|model(?:no|number|code)?|manufacturerpart(?:no|number)|part(?:no|num|number|code|id)|catalog(?:ue)?(?:no|number)|orderno|orderingcode|ordercode|reference|sku|part|itemcode|品番)$/,
+    /^(?:型号|型号或料号|品牌或型号|型号或系列|料号或型号|型号规格|规格型号|产品型号|订货型号|设备型号|物料型号|订货号|产品编号|零件号|原厂型号|料号|货号|规格|mpn|pn|modelpart(?:no|number)|part(?:no|number)model|model(?:no|number|code)?|manufacturerpart(?:no|number)|part(?:no|num|number|code|id)|catalog(?:ue)?(?:no|number)|orderno|orderingcode|ordercode|reference|sku|part|itemcode|品番)$/,
   brand:
     /^(?:品牌|指定品牌|制造商|厂商|厂家|生产厂家|厂牌|品牌名称|brand|manufacturer|make|vendor|mfr|mfg)$/,
   qty: qtyHeading,
   unit: /^(?:单位|计量单位|数量单位|采购单位|uom|unit|units|unitofmeasure)$/,
-  desc: /^(?:产品描述|描述|物料描述|品名|名称|物料名称|商品名称|品名规格|产品名称|详细描述|项目描述|型号描述|description|itemdescription|productdescription|product|materialdescription|details|itemname|name|specification)$/,
+  desc: /^(?:需求标题|求购产品|询价标题|producttitle|requesttitle|产品描述|描述|物料描述|品名|名称|物料名称|商品名称|品名规格|产品名称|详细描述|项目描述|型号描述|description|itemdescription|productdescription|product|materialdescription|details|itemname|name|specification)$/,
   kind: /^(?:类别|产品类别|分类|category|kind|type)$/,
 };
 const headerKey = value =>
@@ -95,6 +95,8 @@ const headerKey = value =>
     .toLowerCase()
     .replace(/[\s&._()[\]#:/\\’'’-]/g, '');
 
+const metadataHeading =
+  /^(?:email(?:address)?|mail|phone|tel|contact(?:name)?|buyer|customer|price|unitprice|notes?|remarks?|邮箱|电话|联系方式|联系人|客户|买家|单价|报价|备注)$/;
 export function detectColumns(rows) {
   let best = { start: 0, model: -1, brand: -1, qty: -1, unit: -1, desc: -1, kind: -1, header: -1 };
   let score = 0;
@@ -111,8 +113,20 @@ export function detectColumns(rows) {
       }
     });
     if (found.model == null && found.desc == null) continue;
+    // A generic name next to a model may be a contact, not a product description.
+    if (
+      found.model != null &&
+      found.desc != null &&
+      /^(?:name|名称)$/.test(headerKey(rows[index].cells[found.desc]))
+    )
+      delete found.desc;
+    const metadata = rows[index].cells.some(s => metadataHeading.test(headerKey(s)));
     const points = (found.model != null ? 3 : 0) + Object.keys(found).length;
-    if (points <= score || (Object.keys(found).length === 1 && rows[index].cells.length > 1)) continue;
+    if (
+      points <= score ||
+      (Object.keys(found).length === 1 && rows[index].cells.length > 1 && !metadata)
+    )
+      continue;
     score = points;
     best = {
       start: index + 1,
@@ -150,8 +164,17 @@ export function guessSeparator(text) {
 }
 
 function checkMapping(map) {
-  const selected = ['brand', 'model', 'qty', 'unit'].map(k => map[k]).filter(n => n >= 0);
+  const selected = ['brand', 'model', 'qty', 'unit', 'supplement'].map(k => map[k]).filter(n => n >= 0);
+  if (map.supplement >= 0 && !(map.model >= 0 || map.desc >= 0)) throw new ParseError('needPrimary');
+  if (map.desc >= 0 && map.model < 0) selected.push(map.desc);
   if (new Set(selected).size !== selected.length) throw new ParseError('duplicateColumn');
+}
+
+// Keep only product fields in the review and export text when the user has mapped the table.
+export function mappedCells(cells, map) {
+  if (!(map.model >= 0 || map.desc >= 0)) return cells;
+  const indexes = new Set([map.model, map.desc, map.brand, map.qty, map.unit]);
+  return cells.filter((_, i) => indexes.has(i));
 }
 
 export function parseTable(rows, options = {}) {
@@ -162,16 +185,20 @@ export function parseTable(rows, options = {}) {
   const entries = rows.slice(map.start).map(row => {
     const { cells, line, formulas = [] } = row;
     const get = k => (map[k] >= 0 ? String(cells[map[k]] ?? '').trim() : undefined);
-    const code = get('model');
+    const model = get('model');
     const rowUnit = get('unit');
     const description = get('desc');
+    const code = description && /^(?:N\/?A|TBD|NONE|未注明|未填写|-)$/.test(clean(model)) ? '' : model;
     const selected = cells.map((v, i) => ([map.brand, map.qty, map.unit].includes(i) ? '' : v));
-    const input = code || description || (map.model >= 0 ? '' : selected.join(' '));
-    const raw = cells.join(' | ');
+    // A missing description must never redirect extraction to contact, price or reference columns.
+    const input = code || description || (map.model >= 0 || map.desc >= 0 ? '' : selected.join(' '));
+    const raw = mappedCells(cells, map).join(' | ');
     const formula =
       /^[=+@]/.test(input.trim()) ||
       formulas.some(
-        i => map.model < 0 || [map.model, map.qty, map.brand, map.unit, map.desc].includes(i)
+        i =>
+          !(map.model >= 0 || map.desc >= 0) ||
+          [map.model, map.qty, map.brand, map.unit, map.desc].includes(i)
       );
     return {
       line,
@@ -179,6 +206,10 @@ export function parseTable(rows, options = {}) {
       input,
       raw,
       designated: !!code,
+      supplement: get('supplement'),
+      extraTitle: map.supplement >= 0 && map.desc !== map.supplement && code ? description : '',
+      titleFormula: formulas.includes(map.desc),
+      extraFormula: formulas.includes(map.supplement),
       formula,
       hidden: !!row.hidden,
       ambiguous: !!map.ambiguous?.length,

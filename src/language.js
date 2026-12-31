@@ -44,8 +44,8 @@ const reasons = {
   ],
   missingQty: ['原文未标明可确定的数量。', 'No clear quantity in the request.'],
   ambiguousQty: [
-    '同一行有多个型号或多个数量，无法确定对应关系。',
-    'The amounts cannot be assigned to individual parts reliably.',
+    '无法确定每个型号的采购量。请核对多个型号、备选数量、包装规格或周期用量。',
+    'Check for multiple parts, alternative counts, package sizes or recurring quantities.',
   ],
   alternative: [
     '原文列出了备选型号。请确认要采购的项目，排除其余选项。',
@@ -88,8 +88,16 @@ const reasons = {
     '这行在原表中被隐藏，请确认是否需要采购。',
     'This source row is hidden. Check that it belongs in the request.',
   ],
-  suffix: ['型号可能带有额外的订货选项，请补全。', 'Check for missing option codes.'],
+  confusable: [
+    '字母 O、I 与数字 0、1 容易混淆。已保留输入，请对照铭牌或原厂资料核对。',
+    'Compare O and I with 0 and 1 on the label. No characters were changed.',
+  ],
+  suffix: ['请核对完整型号、后缀和订货选项。', 'Check the full code, suffix and order options.'],
   coil: ['请补充继电器的线圈电压。', 'Check the relay coil voltage.'],
+  supplemental: [
+    '此型号来自补查列，可能是参考件。未套用数量列，请核对产品和用量。',
+    'Found in the extra column. Check that the part is wanted. The quantity column was ignored.',
+  ],
   multiColumn: [
     '检测到多个可能的数量或型号列，请手动确认列。',
     'Several headers may represent this field. Check the mapping.',
@@ -135,6 +143,10 @@ const errors = {
   malformedCsv: [
     '表格引号不成对，请检查或另存为 CSV。',
     'Check quoted cells or save the table as CSV again.',
+  ],
+  needPrimary: [
+    '请先选择型号列，再指定补查列。',
+    'Assign a part column before choosing an extra column.',
   ],
   duplicateColumn: [
     '型号、数量、单位和品牌需要选择不同的列。',

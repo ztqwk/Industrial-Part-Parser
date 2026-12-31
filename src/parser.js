@@ -1,6 +1,13 @@
-import { clean, normalizeModel, findBrands, canonicalBrand } from './normalize.js';
-import { matchRule } from './rules.js';
-import { assignQuantities, readQtyCell, normalizeUnit, validQty } from './quantity.js';
+import { clean, joinModelBlocks, normalizeModel, findBrands, canonicalBrand } from './normalize.js';
+import { matchRule, needsOptionCheck, hasLookalike } from './rules.js';
+import {
+  assignQuantities,
+  readQtyCell,
+  normalizeUnit,
+  validQty,
+  foldPlurals,
+  knownUnit,
+} from './quantity.js';
 
 export const limits = {
   rows: 10000,
@@ -22,6 +29,9 @@ export class ParseError extends Error {
 const tokenPattern = /[A-Z0-9]+(?:[-./_+#][A-Z0-9]+)*/g;
 const ignore =
   /^(?:(?:[0-9.]+(?:V(?:AC|DC)?|VAC|VDC|VOLT[S]?|MA|A|W|KW|MW|HZ|KHZ|MHZ|RPM|M|FT|KG|G|CM|MM|BIT|MB|GB|PIN|P|HP|KVA|PH|PHASE|AMP|AMPS|PCS?|EA|NOS|SETS?|UNITS?|PAIRS?|BOXES|PACKS?|ROLLS?|DAYS?|WEEKS?|USD|EUR|RMB|CNY))|(?:AC|DC|IP|DI|DO|AI|AO|USD|CNY|EUR|RMB|ISO|DIN|EN|QTY|REV|VER|V|X|S\/N|ITEM|LINE)[./-]?[0-9.]+V?|(?:RFQ|PO|PI|SO|INV|ORDER|QUOTE|REF|INQUIRY|REQ|TEL|FAX|PHONE|VAT|DATE|ZIP|MOQ|LOT|ID|HS|SN)[-_/#]?\d[\w./-]*|(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}|(?:S7|S5)-\d{3,4}|\d+\/\d+(?:HZ|V|VAC|VDC)|[1-9]\d?PHASE|[0-9.]+X[0-9.]+(?:X[0-9.]+)?(?:MM|CM)?|[0-9.]+(?:VAC|VDC|V|KW|HZ)\/[0-9.]+(?:VAC|VDC|V|KW|HZ))$/;
+// Common technical attributes in descriptions, matched only as whole tokens.
+const specification =
+  /^(?:\d+(?:PCS?|PIECES?|UNITS?|SETS?)\/(?:BOX|CARTON|CASE|PACK|KIT|SET|ROLL|DAY|WEEK|MONTH|YEAR)|RS-?(?:232|422|485)(?:\/(?:RS-?)?(?:232|422|485))*|USB[123](?:\.\d)?|S(?:US|S)(?:201|304|316|430)L?|NEMA-?(?:8|11|14|17|23|24|34|42)|IP\d{2}(?:\/IP\d{2})+|\d+(?:\.\d+)?(?:L|ML|PIECES?|KITS?|BOX|PRS?|METERS?|METRES?)|\d+(?:\.\d+)?[-/]\d+(?:\.\d+)?(?:KHZ|HZ|VAC|VDC|V|RPM|KW|MA))$/;
 const indicator =
   /(?:^|[^A-Z0-9])(?:P\/?N|MPN|PART(?: +(?:NO|NUMBER))?|MODEL|TYPE|SKU|型号|料号|订货号)[. #:=]*$/;
 const separator = /[;；、|\n]/;
@@ -29,9 +39,11 @@ const once = parts => [...new Set(parts.filter(Boolean))];
 
 function prepare(value) {
   // Remove non-product spans before tokenization. Keep the original row separately for review.
-  return clean(
-    String(value).replace(/([A-Za-z0-9./-]{4,})x(\d{1,5})(?=$|[^A-Za-z0-9])/g, (all, model, n) =>
-      matchRule(normalizeModel(model)) ? model + ' ×' + n : all
+  const cleaned = foldPlurals(
+    clean(
+      String(value).replace(/([A-Za-z0-9./-]{4,})x(\d{1,5})(?=$|[^A-Za-z0-9])/g, (all, model, n) =>
+        matchRule(normalizeModel(model)) ? model + ' ×' + n : all
+      )
     )
   )
     .replace(/[0-9]+(?:[.,]\d+)? *\/ *(?:PCS?|EACH|EA|SETS?|UNITS?)\b/g, ' ')
@@ -40,15 +52,16 @@ function prepare(value) {
       /(?:^|[^A-Z0-9])(?:S\/N|SERIAL(?: NO| NUMBER)?|序列号) *[.:#]* *[A-Z0-9][A-Z0-9./_-]*/g,
       ' '
     )
+    .replace(
+      /(?:^|[^A-Z0-9])(?:(?:WECHAT|WHATSAPP|TELEGRAM|SKYPE|MOBILE|PHONE|TEL|FAX|联系方式|微信号?|手机号?|电话)(?![A-Z0-9])(?: +(?:NO\.?|ID|NUMBER))? *[:=#]? *|(?:RFQ|P\.?O\.?|INQUIRY|ORDER|REFERENCE|REF)(?: +(?:NO\.?|ID|NUMBER) *[:=#]? *| *[:=#] *)|(?:订单号|询价号|单据编号) *[:=#]? *)@?\+?[A-Z0-9][A-Z0-9_.+/-]*/g,
+      ' '
+    )
+    .replace(/(?:^|\s)@[A-Z0-9][A-Z0-9_.-]*/g, ' ')
     .replace(/\b(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}\b/g, ' ')
     .replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(\d{1,3}(?:\/\d{1,3})?) *V *(DC|AC)\b/g, '$1 $3$2V')
     .replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(DC|AC) +(\d{1,3}(?:\/\d{1,3})?) *V\b/g, '$1 $2$3V')
-    .replace(/\bCPU +(?:1[25]\d\d[A-Z]?|[34]\d\d[A-Z]?)(?= |$)/g, ' ')
-    .replace(/\b(6EP\d) +(?=\d{3}[ -])/g, '$1')
-    .replace(
-      /\b(6(?:ES7|AV[26]|SL\d|GK\d)) *(\d{3})[ -]*([A-Z0-9]{5})[ -]*([A-Z0-9]{4})(?=$|[^A-Z0-9])/g,
-      '$1$2-$3-$4'
-    )
+    .replace(/\bCPU +(?:1[25]\d\d[A-Z]?|[34]\d\d[A-Z]?)(?= |$)/g, ' ');
+  return joinModelBlocks(cleaned)
     .replace(
       /(^|[^A-Z0-9])((?:MR|FR|FX[0-9][A-Z]*|CP[12][A-Z]|E[23][A-Z]|PZ|FS|CX|17[0-9]{2}) *(?:- *[A-Z0-9.]+ *){1,4})/g,
       (all, before, block) => {
@@ -66,7 +79,8 @@ function prepare(value) {
 
 function maybeCode(token, explicit) {
   if (token.length > 80 || token.length < 3 || !/\d/.test(token)) return false;
-  if (ignore.test(token) || /^(?:\d+[-./]){1,4}\d+$/.test(token)) return false;
+  if (ignore.test(token) || specification.test(token) || /^(?:\d+[-./]){1,4}\d+$/.test(token))
+    return false;
   if (explicit && /^\d{4,20}$/.test(token)) return true;
   if (!/[A-Z]/.test(token)) return false;
   if (explicit) return true;
@@ -110,9 +124,12 @@ function spansOf(text, context) {
       continue;
     if (!rule && !local && hints.some(h => start === h.start && end === h.end)) continue;
     const issues = [];
-    if (!local && !rule) issues.push('unmatched');
+    if (!local && !rule) {
+      issues.push('unmatched');
+      if (hasLookalike(model)) issues.push('confusable');
+    }
     if (rule?.id === 'om-relay' && !extra) issues.push('coil');
-    if (rule?.id === 'si-s7' && model.endsWith('-Z')) issues.push('suffix');
+    if (rule && needsOptionCheck(rule.id, model)) issues.push('suffix');
     if (rule && !extra && /^[-/_+#]/.test(tail)) {
       issues.push('suffix');
       if (/^- /.test(tail)) end++;
@@ -182,6 +199,7 @@ function parseRow(entry, catalog) {
   if (
     items.length === 0 &&
     designated &&
+    prepare(input).trim() === clean(input) &&
     /^[A-Z0-9][A-Z0-9._+#/-]{1,79}$/.test(clean(input)) &&
     /\d/.test(clean(input))
   ) {
@@ -219,6 +237,7 @@ function parseRow(entry, catalog) {
       }
     } else if (unit) {
       const u = normalizeUnit(unit);
+      if (u && !knownUnit(u)) use.issues.push('unfamiliarUnit');
       if (amount.unit && amount.unit !== u) use.issues.push('unitConflict');
       use.unit = u;
     }
@@ -247,17 +266,50 @@ function parseRow(entry, catalog) {
   });
 }
 
+// Never attach a row-level purchase amount to an incidental mention in a second column.
+function checkSupplement(entry, hits, catalog) {
+  if (hits.some(h => h.method !== 'candidate')) return;
+  const seen = new Set(hits.map(h => h.model));
+  for (const [input, formula] of [
+    [entry.extraTitle, entry.titleFormula],
+    [entry.supplement, entry.extraFormula],
+  ]) {
+    if (!input || input === entry.input) continue;
+    const extra = parseRow(
+      {
+        ...entry,
+        input,
+        raw: input,
+        designated: false,
+        qty: undefined,
+        unit: '',
+        formula: formula || /^[=+@]/.test(input.trim()),
+      },
+      catalog
+    );
+    for (const hit of extra) {
+      if (hit.method === 'candidate' || seen.has(hit.model)) continue;
+      seen.add(hit.model);
+      hit.issues.unshift('supplemental');
+      hits.push(hit);
+    }
+  }
+}
+
 export function parseEntries(entries, options = {}) {
   const items = [],
     skipped = [];
   let chars = 0;
   if (entries.length > limits.rows) throw new ParseError('tooManyRows');
   for (const entry of entries) {
-    if (!entry.raw?.trim()) continue;
-    chars += entry.raw.length;
+    if (!entry.raw?.trim() && !entry.supplement) continue;
+    const extraLength = entry.supplement?.length || 0;
+    chars += entry.raw.length + extraLength;
     if (chars > limits.length) throw new ParseError('tooLong');
-    if (entry.raw.length > limits.line) throw new ParseError('lineLong', entry.line);
+    if (entry.raw.length > limits.line || extraLength > limits.line)
+      throw new ParseError('lineLong', entry.line);
     const hits = parseRow(entry, options.catalog);
+    checkSupplement(entry, hits, options.catalog);
     if (!hits.length)
       skipped.push({
         line: entry.line,

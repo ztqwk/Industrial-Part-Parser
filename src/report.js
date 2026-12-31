@@ -37,6 +37,7 @@ const labels = {
   catalogConflict: ['字典冲突', 'Catalog conflict'],
   unfamiliarUnit: ['未知单位', 'Unknown unit'],
   coil: ['核对线圈', 'Check coil'],
+  confusable: ['核对 O/0、I/1', 'Check O/0 or I/1'],
   suffix: ['核对后缀', 'Check suffix'],
   formula: ['公式或错误值', 'Formula or error'],
   noModel: ['未找到型号', 'No code found'],
@@ -44,6 +45,7 @@ const labels = {
   original: ['原始型号', 'Initial model'],
   initial: ['原复核原因', 'Initial flags'],
   supplied: ['原品牌线索', 'Brand hints'],
+  supplemental: ['补查型号', 'Extra column'],
   multiColumn: ['多列候选', 'Multiple columns'],
 };
 export function label(key, lang = 'zh') {
@@ -138,6 +140,69 @@ export function report(result, options = {}) {
       ['source', 'status', ...withRaw],
       result.skipped.map(i => [locationOf(i), l(i.reason), ...(raw ? [i.raw] : [])])
     ),
+  };
+}
+
+// Counts use a closed vocabulary. Never copy object keys or values from a request into this file.
+const knownFlags = new Set([
+  'confusable',
+  'unmatched',
+  'suffix',
+  'coil',
+  'missingQty',
+  'invalidQty',
+  'ambiguousQty',
+  'alternative',
+  'bareQty',
+  'fraction',
+  'brandConflict',
+  'catalogConflict',
+  'unitConflict',
+  'qtyConflict',
+  'unfamiliarUnit',
+  'formula',
+  'hidden',
+  'multiColumn',
+  'supplemental',
+]);
+
+export function statsReport({ items, skipped }) {
+  const byMethod = { pattern: 0, catalog: 0, candidate: 0, manual: 0 };
+  const flags = {};
+  const rows = new Map();
+  let review = 0,
+    excluded = 0;
+  for (const entry of items) {
+    const method = Object.hasOwn(byMethod, entry.method) ? entry.method : 'candidate';
+    byMethod[method]++;
+    // Use a distinct key for each manual entry without a source row. Keys never leave the map.
+    const key = entry.line ? JSON.stringify([entry.sheet || '', entry.line]) : Symbol();
+    const priority = method === 'manual' ? 0 : method === 'candidate' ? 1 : 2;
+    rows.set(key, Math.max(rows.get(key) ?? 0, priority));
+    if (entry.excluded) {
+      excluded++;
+      continue;
+    }
+    if (!entry.issues.length) continue;
+    review++;
+    for (const flag of new Set(entry.issues.map(k => (knownFlags.has(k) ? k : 'other')))) {
+      flags[flag] = (flags[flag] || 0) + 1;
+    }
+  }
+  const groups = [0, 0, 0];
+  for (const priority of rows.values()) groups[priority]++;
+  return {
+    schemaVersion: 1,
+    rows: rows.size + skipped.length,
+    rowsWithMatch: groups[2],
+    rowsWithCandidatesOnly: groups[1],
+    rowsManualOnly: groups[0],
+    skippedRows: skipped.length,
+    entries: items.length,
+    byMethod,
+    review,
+    excluded,
+    flags,
   };
 }
 
