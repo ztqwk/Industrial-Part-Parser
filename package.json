@@ -1,6 +1,6 @@
 {
   "name": "industrial-part-parser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline extraction and review of industrial automation part numbers from RFQs, spreadsheets and plain text.",
   "type": "module",
   "private": true,

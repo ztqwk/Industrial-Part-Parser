@@ -11,6 +11,10 @@ You can report a missed code, an incorrect quantity, a false positive, or an imp
 3. Add the reference and code to [docs/sources.md](docs/sources.md). Flag examples based only on a family structure. Update the English and Chinese coverage counts if they change.
 4. Run all tests. Check the example in the browser, including the review reason and grouped amount. Rebuild `index.html` from the source and include it in the change.
 
+Use a public part-number example or invent a clearly synthetic one. Keep private catalogs, statistics, screenshots and excerpts from real requests out of commits, issues and test logs. When comparing counts locally, check which entries changed and why. A larger match count alone cannot establish an improvement in accuracy.
+
+For a table change, import [lookup.csv](examples/lookup.csv) twice. Enable the last lookup selector for column D only on the second import. Expect three extra review entries, no change to grouped quantities and no unselected note text in the detailed output. Check that the counts export contains only fixed keys and numbers.
+
 For an interface change, check both languages, keyboard operation, a narrow viewport and an offline browser. Keep new labels and explanations available in Chinese and English.
 
 ## Build and test
