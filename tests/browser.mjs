@@ -70,6 +70,12 @@ async function run() {
   assert.equal(await rows().count(), 8);
   await checkViewport(p);
   await shot(p, 'workspace-zh');
+  await click('#export');
+  await at('#format').selectOption('stats');
+  assert.match(await at('#modalBody').innerText(), /仅保留行数/);
+  assert.equal(await at('#includeRaw').isDisabled(), true);
+  await shot(p, 'counts-zh');
+  await click('#close');
   await tab('summary');
   assert.equal(await rows().count(), 5);
   assert.match(await rows().first().innerText(), /6 pcs/);
@@ -255,6 +261,71 @@ async function run() {
   await at('#sourceText').press('Control+Enter');
   assert.equal(await rows().count(), 1);
   assert.match(await all(), /8 pcs/);
+  await click('#clear');
+  await type(
+    '型号或料号\t采购数量及单位\tInternal ref\n1FK7 064 7AF71 1UG0\t19 Piece(s)\tEL1008\nAO6B-6117-H101\t6 Set(s)\tEL1008'
+  );
+  assert.equal(await rows().count(), 2);
+  assert.match(await all(), /1FK7064-7AF71-1UG0/);
+  assert.doesNotMatch(await all(), /EL1008/);
+  await tab('review');
+  assert.equal(await rows().count(), 1);
+  await click('#tbody tr:first-child .square');
+  assert.match(await at('#modalBody').innerText(), /No characters were changed/);
+  await click('#close');
+  await click('#export');
+  await at('#includeRaw').check();
+  await at('#format').selectOption('stats');
+  assert.equal(await at('#includeRaw').isDisabled(), true);
+  assert.equal(await at('#includeRaw').isChecked(), false);
+  await shot(p, 'counts-en');
+  const pendingStats = p.waitForEvent('download');
+  await click('#save');
+  const statsFile = await pendingStats;
+  assert.equal(statsFile.suggestedFilename(), 'industrial-parts-counts.json');
+  const json = await readFile(await statsFile.path(), 'utf8');
+  assert.doesNotMatch(json, /EL1008|AO6B|Siemens|1FK7|pcs|sets|19|Internal/);
+  assert.deepEqual(JSON.parse(json), {
+    schemaVersion: 1,
+    rows: 2,
+    rowsWithMatch: 1,
+    rowsWithCandidatesOnly: 1,
+    rowsManualOnly: 0,
+    skippedRows: 0,
+    entries: 2,
+    byMethod: { pattern: 1, catalog: 0, candidate: 1, manual: 0 },
+    review: 1,
+    excluded: 0,
+    flags: { unmatched: 1, confusable: 1 },
+  });
+  await tab('summary');
+  assert.match(await all(), /19 pcs/);
+  console.log('PASS RFQ header mapping, lookalike review, and count-only JSON from a filtered view');
+  await file('lookup.csv');
+  await at('#save:enabled').waitFor();
+  assert.equal(await at('#map-supplement').inputValue(), '-1');
+  await click('#save');
+  assert.equal(await rows().count(), 1);
+  assert.doesNotMatch(await at('#sourceText').inputValue(), /DEMO-REF|SI5100/);
+  await click('#remap');
+  await at('#map-supplement').selectOption('3');
+  await checkViewport(p);
+  await shot(p, 'extra-column');
+  await click('#save');
+  await tab('review');
+  assert.equal(await rows().count(), 3);
+  assert.match(await all(), /SI5100/);
+  assert.match(await all(), /CQM1-ID211/);
+  assert.match(await all(), /FBS-14MAT/);
+  assert.doesNotMatch(await all(), /DEMO-REF|8 set|10 pcs/);
+  const counts = JSON.parse((await download('stats')).toString());
+  assert.equal(counts.rows, 3);
+  assert.equal(counts.rowsWithMatch, 3);
+  assert.equal(counts.flags.supplemental, 3);
+  await tab('summary');
+  assert.equal(await rows().count(), 1);
+  assert.match(await all(), /3 pcs/);
+  console.log('PASS optional lookup, deduplication, projected preview and unchanged totals');
   await p.close();
   console.log('PASS privacy, escaped markup, invalid upload, pagination and keyboard parsing');
   for (const [locale, w, h] of [
@@ -270,6 +341,20 @@ async function run() {
     await page.locator('#tbody tr:first-child .square').click();
     await checkViewport(page);
     await page.locator('#close').click();
+    await page.locator('#export').click();
+    await page.locator('#format').selectOption('stats');
+    await checkViewport(page);
+    await shot(page, 'stats-' + locale + '-' + w);
+    await page.locator('#close').click();
+    await page.locator('#file').setInputFiles(resolve(root, 'examples', 'lookup.csv'));
+    await page.locator('#save:enabled').waitFor();
+    await page.locator('#map-supplement').selectOption('3');
+    await checkViewport(page);
+    if (w <= 390) await shot(page, 'extra-' + locale + '-' + w);
+    await page.locator('#save').click();
+    await page.locator('[data-view=review]').click();
+    assert.equal(await page.locator('#tbody tr').count(), 3);
+    await checkViewport(page);
     await page.close();
   }
   assert.deepEqual(requests, []);

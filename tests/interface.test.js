@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parse, readDelimited, rules, summarize } from '../src/index.js';
+import { parse, parseTable, readDelimited, rules, summarize, brands } from '../src/index.js';
+import { statsReport } from '../src/report.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const run = (args, input = '') =>
@@ -83,6 +84,29 @@ test('every rule is traceable to a source and the corresponding worked example',
     assert.ok(line.includes('| ' + r.brand + ' |'), r.id);
     assert.ok(line.includes('| ' + r.family + ' |'), r.id);
   }
+});
+
+test('published coverage and both lookup walkthroughs stay in sync with the parser', () => {
+  const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  assert.ok(
+    read('README.md').includes(rules.length + ' patterns across ' + brands.length + ' manufacturers')
+  );
+  assert.ok(
+    read('README.zh-CN.md').includes(brands.length + ' 个品牌的 ' + rules.length + ' 条系列规则')
+  );
+  const rows = readDelimited(read('examples/lookup.csv'));
+  const first = parseTable(rows);
+  const extra = parseTable(rows, { mapping: { ...first.mapping, supplement: 3 } });
+  assert.equal(statsReport(first).rowsWithMatch, 1);
+  assert.equal(statsReport(extra).rowsWithMatch, 3);
+  assert.equal(statsReport(extra).flags.supplemental, 3);
+  assert.equal(statsReport(extra).review, 3);
+  assert.deepEqual(summarize(first.items), summarize(extra.items));
+  assert.deepEqual(
+    summarize(extra.items).map(g => [g.qty, g.unit]),
+    [[3, 'pcs']]
+  );
+  assert.doesNotMatch(JSON.stringify(extra), /DEMO-REF/);
 });
 
 test('the documented JavaScript example preserves distinct units and unresolved entries', () => {
