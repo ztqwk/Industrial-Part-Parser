@@ -1,0 +1,9 @@
+Line,Manufacturer,Part Number,Qty,Unit,Description
+1,Siemens,6ES7214-1AG40-0XB0,2,pcs,PLC
+2,Mitsubishi Electric,FX5U-32MR/ES,3,pcs,PLC
+3,Panasonic,MADLN15SG,1,set,Servo drive
+4,Omron,E2E-X5ME1 2M,12,pcs,"Sensor, 2 m"
+5,SMC,SY5120-5LZD-01,,pcs,Valve
+6,Siemens,6es7 214-1ag40-0xb0,4,EA,PLC
+7,Schneider Electric,LC1D09M7,8,pcs,Contactor
+8,Example Works,DEMO-7048-X,5,pcs,Demonstration code
