@@ -1,0 +1,4479 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-Vh4sJ+ovltKj4W1B5F5D39xLS2T6PvsqrbdL/7PVkMA='; style-src 'sha256-cQqFmda+WOG7vz5NkKXsjNU8+3d2UpbVbreTWXD1zNQ='; connect-src 'none'; object-src 'none'"
+    />
+    <meta
+      name="description"
+      content="Review industrial automation part numbers in purchase requests, in your browser."
+    />
+    <title>Industrial Part Parser · 工业自动化型号识别</title>
+    <!-- MIT License
+
+Copyright (c) 2026 ztqwk and Industrial Part Parser contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd041'/%3E%3Cpath d='M5 8h4v16H5zm6 0h2v16h-2zm4 0h6v16h-6zm8 0h3v16h-3z'/%3E%3C/svg%3E"
+    />
+    <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #17232e;
+  --muted: #5b6976;
+  --dim: #697987;
+  --line: #dce2e7;
+  --faint: #edf0f2;
+  --paper: #fff;
+  --accent: #ffce39;
+  --focus: #2875c7;
+  --green: #137052;
+  --yellow: #985403;
+  --mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  background: #f4f6f8;
+  line-height: 1.5;
+  font-size: 14px;
+}
+body,
+p,
+h1,
+h2,
+h3,
+button,
+pre {
+  margin: 0;
+}
+body {
+  min-width: 310px;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid #2671b9;
+  outline-offset: 2px;
+}
+input,
+textarea,
+select {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #d4dde4;
+  border-radius: 7px;
+  background: white;
+  padding: 8px 11px;
+}
+select {
+  padding-right: 12px;
+}
+.icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+i[data-icon] {
+  display: inline-flex;
+}
+h1,
+h2,
+h3,
+b,
+strong {
+  font-weight: 650;
+}
+h1 {
+  font-size: clamp(25px, 2.3vw, 34px);
+  letter-spacing: -0.038em;
+  line-height: 1.3;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+}
+h3 {
+  font-size: 15px;
+}
+small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.wrap {
+  width: min(1392px, 93%);
+  margin: auto;
+}
+.row,
+.bar,
+.tools,
+.logo,
+.local,
+.intro,
+.panelhead,
+.sourcebar,
+.entryfoot,
+.dialogtitle,
+footer,
+footer > span,
+.tabs,
+#pager,
+#modalFoot,
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.push {
+  margin-left: auto;
+}
+.top {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  height: 67px;
+  gap: 0;
+}
+.logo {
+  font-weight: 740;
+  font-size: 21px;
+  letter-spacing: -0.052em;
+  color: #17232e;
+  line-height: 1;
+  white-space: nowrap;
+}
+.logo svg {
+  width: 36px;
+  height: 36px;
+}
+nav {
+  display: flex;
+  align-self: stretch;
+  margin-left: 54px;
+  gap: 32px;
+}
+nav button {
+  font-size: 14px;
+  position: relative;
+  font-weight: 550;
+  color: var(--muted);
+  padding: 0 2px;
+}
+nav .on {
+  font-weight: 650;
+  color: var(--ink);
+}
+nav .on:after {
+  content: '';
+  display: block;
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  background: #f4b918;
+  border-radius: 6px 6px 0 0;
+  left: 0;
+  right: 0;
+}
+nav button:hover,
+.plain:hover {
+  color: #0b1d2e;
+}
+.tools {
+  margin-left: auto;
+  font-size: 13px;
+  color: #495967;
+  gap: 16px;
+}
+.local {
+  gap: 6px;
+  color: var(--green);
+  padding-right: 21px;
+  border-right: 1px solid var(--line);
+}
+.quiet,
+.plain,
+.square {
+  border-radius: 6px;
+  padding: 6px;
+}
+.quiet:hover,
+.square:hover:not(:disabled),
+.plain:hover:not(:disabled) {
+  background: #f0f3f6;
+}
+.quiet {
+  font-weight: 550;
+}
+.plain {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 5px;
+}
+.plain .icon {
+  height: 15px;
+  width: 15px;
+}
+.intro {
+  height: 132px;
+  justify-content: space-between;
+  overflow: hidden;
+}
+.intro p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.blueprint {
+  width: 330px;
+  align-self: center;
+  flex-shrink: 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 19%, #000 93%, transparent);
+}
+.blueprint svg {
+  display: block;
+  width: 100%;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(345px, 0.89fr) minmax(0, 1.92fr);
+  gap: 20px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow:
+    0 2px 3px #20354704,
+    0 5px 14px #304a6204;
+}
+.input {
+  padding: 19px 20px 20px;
+}
+.panelhead {
+  min-height: 32px;
+  gap: 10px;
+}
+.tag,
+.status,
+.badge {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-weight: 550;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.tag,
+.badge {
+  background: #eff3f6;
+  color: #536473;
+}
+.drop {
+  width: 100%;
+  border: 1.5px dashed #b9c4cd;
+  background: #fafbfc;
+  padding: 15px 8px;
+  border-radius: 9px;
+  margin: 16px 0 13px;
+  gap: 14px;
+  text-align: left;
+}
+.fileicon {
+  background: #edf1f4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+.fileicon .icon {
+  width: 21px;
+  height: 21px;
+}
+.drop b,
+.catalog b {
+  font-size: 14px;
+  font-weight: 590;
+}
+.drop small,
+.catalog small {
+  display: block;
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}
+.drop:hover,
+.drag .drop {
+  background: #fffbee;
+  border-color: #e3aa14;
+}
+.drop:hover .fileicon,
+.drag .fileicon {
+  background: #ffdf77;
+}
+.sourcebar,
+.entryfoot {
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  color: #536372;
+}
+.sourcebar label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 510;
+}
+.sourcebar {
+  margin-bottom: 6px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 37px minmax(0, 1fr);
+  border: 1px solid #d8dfe5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  --lh: 28px;
+}
+.editor:focus-within {
+  border-color: #79a6cc;
+  box-shadow: 0 0 0 3px #3e8acc18;
+}
+.editor,
+.editor textarea {
+  font: 13px/var(--lh) var(--mono);
+  height: clamp(268px, 34.5vh, 430px);
+}
+#gutter {
+  padding: 12px 9px 24px 1px;
+  text-align: right;
+  background: #f6f8fa;
+  color: #8492a0;
+  overflow: hidden;
+  white-space: pre;
+  border-right: 1px solid #edf0f3;
+  user-select: none;
+  height: 100%;
+}
+.editor textarea {
+  font: inherit;
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 12px;
+  resize: none;
+  white-space: pre;
+  border-radius: 0;
+  color: #1a2c3d;
+  outline: none;
+  overflow: auto;
+  tab-size: 4;
+}
+textarea::placeholder,
+input::placeholder {
+  color: #87939f;
+}
+.editor textarea:read-only {
+  background: #fafbfc;
+}
+.entryfoot {
+  padding: 10px 1px 14px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.keys {
+  font: 12px var(--mono);
+}
+.primary,
+.button {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 570;
+  min-height: 36px;
+  line-height: 1.4;
+  padding: 8px 14px;
+  border: 1px solid #d7dfe5;
+  box-shadow: 0 1px 1px #10233205;
+}
+.button:not(:disabled):hover {
+  background: #f5f7f9;
+  border-color: #b8c3cc;
+}
+.primary {
+  background: var(--accent);
+  color: #17232c;
+  border-color: #f1be1e;
+}
+.primary:not(:disabled):hover {
+  background: #ffda61;
+  border-color: #e3ac00;
+}
+#parse {
+  width: 100%;
+  min-height: 45px;
+  font-size: 15px;
+  font-weight: 650;
+  position: relative;
+  gap: 9px;
+}
+#parse i:first-child .icon {
+  height: 19px;
+  width: 19px;
+  stroke-width: 2.1;
+}
+#parse i:last-child {
+  position: absolute;
+  right: 18px;
+}
+.catalog {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+  padding: 15px 20px;
+  gap: 14px;
+}
+.catalog i:first-child {
+  color: #4a5e70;
+  background: #f2f5f7;
+  border-radius: 9px;
+  padding: 10px;
+}
+.catalog i:last-child {
+  margin-left: auto;
+  color: #697987;
+}
+.catalog:hover {
+  border-color: #a0b2c2;
+}
+.dark,
+.dark:not(:disabled):hover {
+  background: #1b2a37;
+  border-color: #1b2a37;
+  color: white;
+}
+.dark:not(:disabled):hover {
+  background: #2c3f50;
+}
+#export i:last-child .icon {
+  width: 14px;
+}
+.results {
+  overflow: hidden;
+  min-width: 0;
+}
+.results .panelhead {
+  padding: 18px 22px 10px;
+}
+.tabs {
+  gap: 25px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tabs button {
+  color: var(--muted);
+  gap: 7px;
+  font-size: 14px;
+  padding: 11px 0 12px;
+  position: relative;
+  font-weight: 540;
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.tabs button[aria-pressed='true']:after {
+  position: absolute;
+  content: '';
+  background: #253748;
+  height: 2.5px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+}
+.tabs .badge {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  min-width: 20px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.tabs button[aria-pressed='true'] .badge {
+  color: #203241;
+  background: #e7edf1;
+}
+.tabs button[data-view='review'] .badge:not(.zero) {
+  color: #995812;
+  background: #fff0cc;
+}
+.filter {
+  padding: 14px 22px;
+  gap: 10px;
+}
+.search {
+  border: 1px solid #d8dfe5;
+  color: var(--dim);
+  border-radius: 7px;
+  padding: 0 10px;
+  gap: 7px;
+  width: min(46%, 300px);
+}
+.search input {
+  padding: 7px 0;
+  border: 0;
+  outline: 0;
+  flex: 1 1 auto;
+  width: 100%;
+  font-size: 13px;
+  color: var(--ink);
+}
+.search:focus-within {
+  border-color: #79a6cc;
+  box-shadow: 0 0 0 3px #3e8acc18;
+}
+.filter select {
+  font-size: 13px;
+  padding: 6px 8px;
+  min-height: 35px;
+  color: #475966;
+  max-width: 27%;
+  width: 138px;
+}
+#add {
+  font-weight: 550;
+  color: #384b5a;
+}
+.hint,
+.notice {
+  padding: 10px 14px;
+  border-radius: 7px;
+  margin: 0 22px 12px;
+  color: #745116;
+  background: #fff6db;
+  font-size: 13px;
+}
+.hint.neutral,
+.notice.neutral {
+  color: #45586b;
+  background: #f2f6f9;
+}
+.grid {
+  overflow: auto;
+  max-height: max(485px, 58vh);
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+}
+th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  font-weight: 550;
+  background: #f6f8fa;
+  color: #61717f;
+  font-size: 12px;
+  border-top: 1px solid var(--faint);
+  border-bottom: 1px solid #e2e7eb;
+  padding: 10px 8px;
+}
+td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--faint);
+  height: 57px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+th:first-child,
+td:first-child {
+  padding-left: 22px;
+}
+th:last-child,
+td:last-child {
+  padding-right: 18px;
+}
+tbody tr[data-row] {
+  cursor: pointer;
+}
+tbody tr[data-row]:hover {
+  background: #f8fafc;
+}
+tbody tr[data-row]:focus-within {
+  background: #f5f8fb;
+}
+td small {
+  display: block;
+  font-size: 11.5px;
+  margin-top: 2px;
+  color: #687886;
+}
+td .part {
+  font: 600 13.5px/1.45 var(--mono);
+  letter-spacing: -0.01em;
+  user-select: text;
+}
+.partcol {
+  width: 34%;
+}
+.brandcol {
+  width: 26%;
+}
+.qtycol {
+  width: 15%;
+}
+.flagcol {
+  width: 19%;
+}
+.actioncol {
+  width: 6%;
+}
+.number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.uom {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.status {
+  font-size: 12px;
+  white-space: normal;
+  gap: 4px;
+  padding: 4px 8px;
+  color: #0c7354;
+  background: #e7f6ef;
+  font-weight: 550;
+}
+.status .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+.status.warning {
+  background: #fff3d9;
+  color: var(--yellow);
+}
+.status.manual {
+  background: #e7f0fb;
+  color: #235a97;
+}
+.status.off {
+  background: #f0f3f5;
+  color: var(--muted);
+}
+.out .part {
+  text-decoration: line-through;
+  color: var(--dim);
+}
+.repeat {
+  font-size: 11px;
+  color: #356096;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+}
+.repeat .icon {
+  width: 13px;
+  height: 13px;
+}
+td .square {
+  padding: 6px;
+  color: #687886;
+}
+td .square .icon {
+  width: 15px;
+  height: 15px;
+}
+#pager {
+  padding: 13px 21px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 55px;
+}
+#pager .square {
+  padding: 4px;
+  border: 1px solid var(--line);
+}
+#page {
+  font-variant-numeric: tabular-nums;
+}
+#empty {
+  padding: 75px 26px;
+  text-align: center;
+  color: var(--muted);
+}
+#empty .icon {
+  width: 35px;
+  height: 35px;
+  margin-bottom: 12px;
+  stroke-width: 1.35;
+  color: #7890a2;
+}
+footer {
+  margin: 19px 0 28px;
+  gap: 16px;
+  justify-content: space-between;
+  color: #687887;
+  font-size: 12px;
+}
+footer > span {
+  gap: 6px;
+}
+footer .icon {
+  width: 15px;
+  height: 15px;
+}
+footer > span:last-child {
+  white-space: nowrap;
+}
+#error,
+#modalError {
+  margin-top: 12px;
+  color: #a63224;
+  font-size: 13px;
+}
+dialog {
+  width: min(550px, calc(100% - 26px));
+  max-width: none;
+  border: 1px solid #cdd7df;
+  border-radius: 16px;
+  box-shadow: 0 24px 120px #132a4340;
+  color: var(--ink);
+  padding: 0;
+  max-height: 90dvh;
+}
+dialog[open] form {
+  max-height: 89dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+dialog.wide {
+  width: min(810px, calc(100% - 26px));
+}
+dialog::backdrop {
+  background: #13233361;
+  backdrop-filter: blur(3px);
+}
+.dialogtitle,
+#modalFoot {
+  padding: 16px 22px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+#modalBody {
+  overflow: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+#modalBody > * {
+  flex-shrink: 0;
+}
+#modalBody small {
+  display: block;
+  line-height: 1.65;
+}
+#modalBody .notice {
+  margin: 0;
+}
+#modalBody p {
+  font-size: 14px;
+  color: #445564;
+  line-height: 1.72;
+}
+#modalBody h3 {
+  margin-bottom: 5px;
+}
+#modalFoot {
+  justify-content: flex-end;
+  border: 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#modalFoot:empty {
+  display: none;
+}
+#modalError {
+  margin: 0 22px 12px;
+}
+#modalFoot .danger {
+  margin-right: auto;
+  color: #ae3c2b;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.fields label,
+.formlabel {
+  display: grid;
+  gap: 5px;
+  color: #405568;
+  font-size: 13px;
+  font-weight: 540;
+}
+.fields input,
+.fields select,
+.formlabel select,
+.formlabel input,
+.formlabel textarea {
+  width: 100%;
+  color: var(--ink);
+  font-weight: 420;
+}
+.full {
+  grid-column: 1/-1;
+}
+.formlabel textarea {
+  min-height: 105px;
+  resize: vertical;
+  font-family: var(--mono);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.check input {
+  width: 15px;
+  height: 15px;
+  accent-color: #173044;
+}
+pre {
+  background: #f4f7f9;
+  padding: 13px;
+  border-radius: 8px;
+  font: 13px/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 160px;
+  overflow: auto;
+}
+.preview {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-height: 245px;
+}
+.preview table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+.preview td,
+.preview th {
+  max-width: 260px;
+  height: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 9px 11px;
+}
+.preview tr:last-child td {
+  border-bottom: 0;
+}
+.rulegrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rulebox {
+  padding: 14px;
+  border-radius: 8px;
+  background: #f5f7fa;
+}
+.rulebox p {
+  font-size: 13px !important;
+  margin-top: 8px;
+}
+.rulebox code {
+  display: block;
+  color: #233c52;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.notices {
+  display: grid;
+  gap: 6px;
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  padding: 12px 20px;
+  background: #182d3e;
+  color: white;
+  font-size: 14px;
+  box-shadow: 0 6px 32px #132a4333;
+  max-width: 90%;
+  width: max-content;
+  z-index: 5;
+}
+@media (min-width: 1550px) {
+  .editor,
+  .editor textarea {
+    font-size: 14px;
+  }
+  .intro {
+    height: 148px;
+  }
+  .grid table {
+    font-size: 14px;
+  }
+  .grid td {
+    height: 64px;
+  }
+  .grid td .part {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1200px) {
+  .wrap {
+    width: 95%;
+  }
+  .workspace {
+    gap: 14px;
+    grid-template-columns: minmax(318px, 34%) minmax(0, 1fr);
+  }
+  .input {
+    padding: 16px;
+  }
+  .editor,
+  .editor textarea {
+    font-size: 12px;
+  }
+  .editor {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .editor textarea {
+    padding: 12px 8px;
+  }
+  #gutter {
+    padding-right: 7px;
+  }
+  .intro {
+    height: 115px;
+  }
+  .tabs {
+    gap: 18px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .results .panelhead,
+  .tabs,
+  .filter {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .grid td,
+  .grid th {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .grid td:first-child,
+  .grid th:first-child {
+    padding-left: 16px;
+  }
+  .status {
+    font-size: 11.5px;
+    padding: 4px 6px;
+  }
+  .grid .part {
+    font-size: 12px;
+  }
+  .brandcol {
+    width: 25%;
+  }
+  .actioncol {
+    width: 7%;
+  }
+  .blueprint {
+    width: 285px;
+  }
+}
+@media (max-width: 980px) {
+  .wrap {
+    width: 93%;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .intro {
+    height: 114px;
+  }
+  .blueprint {
+    width: 228px;
+  }
+  nav {
+    margin-left: 26px;
+    gap: 19px;
+  }
+  .tools {
+    gap: 10px;
+  }
+  .local {
+    padding-right: 10px;
+  }
+  .input {
+    padding: 18px;
+  }
+  .drop {
+    margin: 10px 0;
+    padding: 10px;
+  }
+  .editor,
+  .editor textarea {
+    height: 218px;
+    font-size: 13px;
+  }
+  .editor {
+    --lh: 24px;
+  }
+  .catalog {
+    padding: 10px 16px;
+  }
+  .catalog i:first-child {
+    padding: 8px;
+  }
+  aside {
+    gap: 10px;
+  }
+  .grid .part {
+    font-size: 13px;
+  }
+  .status {
+    font-size: 12px;
+  }
+  .tabs {
+    gap: 24px;
+  }
+  .tabs button {
+    font-size: 14px;
+  }
+  .grid {
+    max-height: none;
+  }
+  .grid td {
+    padding: 10px 6px;
+  }
+}
+@media (max-width: 720px) {
+  .top .bar {
+    height: 56px;
+  }
+  .logo svg {
+    width: 30px;
+    height: 30px;
+  }
+  .logo {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .tools .quiet {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .tools #help span,
+  nav .on,
+  .blueprint {
+    display: none;
+  }
+  nav {
+    margin-left: auto;
+    gap: 0;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tools {
+    margin-left: 11px;
+  }
+  .local {
+    display: none;
+  }
+  .intro {
+    height: auto;
+    padding: 23px 2px 19px;
+  }
+  .intro h1 {
+    font-size: 24px;
+  }
+  .intro p {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .input,
+  .results .panelhead {
+    padding: 13px 14px;
+  }
+  .input {
+    padding-bottom: 15px;
+  }
+  .sourcebar {
+    margin-bottom: 3px;
+  }
+  .editor {
+    --lh: 24px;
+  }
+  .editor,
+  .editor textarea {
+    height: 205px;
+    font-size: 12px;
+  }
+  .drop {
+    padding: 10px 5px;
+    margin: 8px 0;
+  }
+  .drop b,
+  .catalog b {
+    font-size: 13px;
+  }
+  .fileicon {
+    width: 32px;
+    height: 32px;
+  }
+  .drop small {
+    font-size: 11px;
+  }
+  .entryfoot {
+    padding: 8px 0 11px;
+  }
+  .keys {
+    display: none;
+  }
+  #parse {
+    min-height: 43px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .catalog {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .catalog b {
+    font-size: 13px;
+  }
+  .catalog small {
+    font-size: 11px;
+  }
+  .results .panelhead {
+    gap: 7px;
+    padding-bottom: 6px;
+  }
+  .results .panelhead .button {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 5px;
+    min-height: 33px;
+  }
+  .tabs {
+    gap: 16px;
+    padding: 0 14px;
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .tabs .badge {
+    font-size: 11px;
+    padding: 1px 4px;
+    min-width: 16px;
+  }
+  .filter {
+    padding: 11px 14px;
+    gap: 8px;
+  }
+  .filter select {
+    max-width: 33%;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .search {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .search input {
+    font-size: 12px;
+    height: 34px;
+  }
+  .plain {
+    font-size: 12px;
+    padding: 5px 3px;
+  }
+  .grid thead {
+    display: none;
+  }
+  .grid tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 27px;
+    align-items: center;
+    gap: 5px 11px;
+    border-top: 1px solid var(--faint);
+    padding: 12px 14px;
+  }
+  .grid td,
+  .grid td:first-child {
+    padding: 0;
+    border: none;
+    height: auto;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .grid .part {
+    font-size: 13px;
+  }
+  .grid table,
+  .grid tbody {
+    display: block;
+  }
+  .grid td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .grid td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    color: #5b6b79;
+  }
+  .grid td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .grid td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .grid td:last-child {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .grid td small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .grid td:first-child small {
+    display: block;
+    margin-left: 0;
+  }
+  .grid .status {
+    font-size: 11px;
+  }
+  .grid .skipped td:nth-child(2) {
+    white-space: pre-line;
+  }
+  .grid .skipped td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .grid .skipped td:last-child {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  #pager {
+    padding: 11px 14px;
+    min-height: 50px;
+    border-top: 1px solid var(--faint);
+  }
+  .hint {
+    margin: 0 14px 10px;
+  }
+  footer {
+    flex-wrap: wrap;
+    font-size: 11px;
+    gap: 8px;
+  }
+  footer > span {
+    align-items: flex-start;
+  }
+  #modalBody,
+  .dialogtitle,
+  #modalFoot {
+    padding: 15px;
+  }
+  .rulegrid {
+    grid-template-columns: 1fr;
+  }
+  .fields {
+    gap: 10px;
+  }
+  #modalFoot .button,
+  #modalFoot .primary {
+    padding: 7px 11px;
+  }
+}
+@media (max-width: 380px) {
+  nav button i[data-icon],
+  #language i[data-icon] {
+    display: none;
+  }
+  .tabs {
+    gap: 12px;
+  }
+  .tools {
+    gap: 1px;
+    margin-left: 5px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .filter select {
+    max-width: 29%;
+  }
+  .grid tr {
+    gap: 5px 7px;
+  }
+  .results .panelhead .button {
+    padding: 6px 7px;
+  }
+}
+@media (max-width: 430px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .tabs button {
+    padding: 9px 0;
+    justify-content: flex-start;
+  }
+  .filter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+  .filter .search {
+    width: 100%;
+    grid-column: 1/-1;
+  }
+  .filter select {
+    max-width: 100%;
+    width: 100%;
+  }
+  #add {
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+  .grid td small {
+    display: block;
+    margin-left: 0;
+  }
+  .grid .status {
+    white-space: normal;
+  }
+  .catalog small {
+    max-width: 100%;
+  }
+  .editor {
+    height: 233px;
+  }
+  .editor textarea {
+    height: 233px;
+  }
+  .editor,
+  .editor textarea {
+    line-height: 23px;
+  }
+}
+@media (max-width: 360px) {
+  .grid tr {
+    grid-template-columns: minmax(0, 1fr) minmax(64px, 92px) 26px;
+  }
+  .grid .status {
+    font-size: 10.5px;
+    padding: 4px;
+  }
+  .editor,
+  .editor textarea {
+    font-size: 11px;
+  }
+  .editor textarea {
+    padding: 12px 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <div class="logo">
+          <svg viewBox="0 0 42 42" aria-hidden="true">
+            <rect width="42" height="42" rx="10" fill="#ffce39" />
+            <path
+              d="M8 15V9h7m12 0h7v6m0 12v6h-7M8 27v6h7"
+              fill="none"
+              stroke="#17252e"
+              stroke-width="2.6"
+            />
+            <path d="M12 15h3v12h-3zm5 0h2v12h-2zm4 0h5v12h-5zm7 0h2v12h-2z" fill="#17252e" /></svg
+          ><span>Part Parser</span>
+        </div>
+        <nav>
+          <button id="work" class="on" data-i="work"></button
+          ><button id="ruleNav"><i data-icon="book"></i><span data-i="rules"></span></button>
+        </nav>
+        <div class="tools">
+          <span class="local"><i data-icon="shield"></i><span data-i="offline"></span></span>
+          <button id="help" class="quiet"><i data-icon="help"></i><span data-i="help"></span></button
+          ><button class="quiet" id="language">
+            <i data-icon="globe"></i><span id="langText">EN</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <h1 data-i="heading"></h1>
+          <p data-i="lead"></p>
+        </div>
+        <div class="blueprint" aria-hidden="true"><svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="1" cy="1" r=".9" fill="#cbd3da"/></pattern>
+  <g id="port" fill="#ecf0f3"><path d="M0 0h8v9H0z"/><circle cx="4" cy="4.5" r="1.7" fill="#91a0aa" stroke="none"/></g>
+  <g id="vents"><path d="M0 0h2m2 0h2m2 0h2m2 0h2m2 0h2m2 0h2" stroke-width="2.4"/></g>
+  <g id="terminal">
+    <path d="M0 1h33v73H0Z" fill="#fcfdfe"/><path d="M33 1l9-6v72l-9 7Z" fill="#d6dfe6"/>
+    <path d="M0 1l9-6h33l-9 6Z" fill="#e7edf1"/>
+    <use href="#port" x="4" y="5"/><use href="#port" x="12" y="5"/><use href="#port" x="20" y="5"/>
+    <path d="M4 17h24v6H4zm0 9h24v21H4z" fill="#e6ecf0"/>
+    <path d="M9 31h3m3 0h3m3 0h3M9 36h3m3 0h3m3 0h3M9 41h3m3 0h3m3 0h3" stroke-width="1.6"/>
+    <use href="#vents" x="5" y="54"/><use href="#port" x="4" y="61"/><use href="#port" x="12" y="61"/><use href="#port" x="20" y="61"/>
+  </g>
+</defs>
+<rect width="360" height="120" fill="url(#dots)"/>
+<g stroke="#b5c0c8" stroke-width=".95"><path d="M4 50h64l15-18h48M27 79h44l15 14h41m115-62h40l15 17h47M231 89h43l13-11h67"/><circle cx="4" cy="50" r="2.8"/><circle cx="27" cy="79" r="2.8"/><circle cx="344" cy="48" r="2.8"/><circle cx="354" cy="78" r="2.8"/></g>
+<g stroke="#778a99" stroke-width="1.1">
+<path d="M60 52h250v21H60Z" fill="#e6edf1"/><path d="M60 57h250M60 68h250m-241-5h15m207 0h10" />
+<g transform="translate(97 24)">
+<path d="M0 0h72v76H0z" fill="#fefefe"/><path d="M0 0l11-7h71L72 0Z" fill="#e7edf1"/><path d="M72 0l10-7v76l-10 7Z" fill="#d6dfe6"/>
+<path d="M6 6h60v10H6z" fill="#ffdb6e"/><path d="M6 23h28v27H6z" fill="#ebf2f4"/><path d="M12 30h12m-12 5h17m-17 5h8"/>
+<path d="M40 23h26v27H40z" fill="#dfe7ea"/><path d="M44 27h18v11H44z" fill="#fcfdfe"/><circle cx="47" cy="44" r="1.3" fill="#f5bd25"/><path d="M52 44h9"/>
+<use href="#vents" x="7" y="57"/><use href="#vents" x="41" y="57"/>
+<path d="M7 62h58v10H7z" fill="#d9e3e8"/><path d="M13 65v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4m6-4v4"/>
+</g>
+<use href="#terminal" x="179" y="24"/><use href="#terminal" x="215" y="24"/><use href="#terminal" x="251" y="24"/>
+<path fill="#ffda65" d="M219 41h24v6h-24z"/>
+</g><path d="M87 32V12h19m181 0h17v20M87 90v19h19m181 0h17V90" stroke="#d59e1b" stroke-width="2"/>
+</svg>
+</div>
+      </section>
+      <div class="workspace">
+        <aside>
+          <section class="panel input" id="inputPanel">
+            <div class="panelhead">
+              <h2 data-i="source"></h2>
+              <span class="tag" id="sampleFlag" data-i="example"></span>
+              <button class="plain push" id="clear">
+                <i data-icon="trash"></i><span data-i="clear"></span>
+              </button>
+            </div>
+            <button class="drop" id="upload">
+              <span class="fileicon"><i data-icon="upload"></i></span>
+              <span><b data-i="choose"></b><small>XLSX · CSV · TSV · TXT</small></span>
+            </button>
+            <input id="file" type="file" accept=".xlsx,.csv,.tsv,.txt" hidden />
+            <div class="sourcebar">
+              <label for="sourceText" id="srcLabel" data-i="paste"></label>
+              <button class="plain" id="sample">
+                <i data-icon="reset"></i><span data-i="sample"></span>
+              </button>
+              <button class="plain" id="remap" hidden>
+                <i data-icon="adjust"></i><span data-i="remap"></span>
+              </button>
+            </div>
+            <div class="editor">
+              <div id="gutter" aria-hidden="true"></div>
+              <textarea
+                id="sourceText"
+                spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="off"
+                wrap="off"
+              ></textarea>
+            </div>
+            <div class="entryfoot">
+              <span id="lineCount"></span><span class="keys" id="shortcut"></span>
+            </div>
+            <button id="parse" class="primary">
+              <i data-icon="scan"></i><span data-i="parse"></span><i data-icon="right"></i>
+            </button>
+            <p id="error" role="alert" hidden></p>
+          </section>
+          <button class="catalog panel" id="catalog">
+            <i data-icon="db"></i><span><b data-i="catalog"></b><small id="catalogNote"></small></span
+            ><i data-icon="chevron"></i>
+          </button>
+        </aside>
+        <section class="panel results" id="results" aria-labelledby="resultTitle">
+          <div class="panelhead">
+            <h2 id="resultTitle" data-i="results"></h2>
+            <button class="button push" id="copy">
+              <i data-icon="copy"></i><span data-i="copy"></span>
+            </button>
+            <button class="button dark" id="export">
+              <i data-icon="download"></i><span data-i="export"></span><i data-icon="down"></i>
+            </button>
+          </div>
+          <div class="tabs" id="tabs"></div>
+          <div class="row filter">
+            <label class="search"
+              ><i data-icon="search"></i><input type="search" id="search" autocomplete="off"
+            /></label>
+            <select id="brandFilter"></select>
+            <button class="plain push" id="add">
+              <i data-icon="plus"></i><span data-i="add"></span>
+            </button>
+          </div>
+          <div id="hint" class="hint" hidden></div>
+          <div id="grid" class="grid">
+            <table>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <div id="empty" hidden></div>
+          </div>
+          <div id="pager">
+            <span id="count" aria-live="polite"></span>
+            <div class="row">
+              <button class="square" id="prev"><i data-icon="left"></i></button><span id="page"></span
+              ><button class="square" id="next"><i data-icon="chevron"></i></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span><i data-icon="info"></i><span data-i="caution"></span></span
+        ><span>Industrial Part Parser &nbsp; v0.1.0 &nbsp; / &nbsp; MIT</span>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <form id="modalForm" method="dialog" autocomplete="off">
+        <header class="dialogtitle">
+          <h2 id="modalTitle"></h2>
+          <button type="button" id="close" class="square"><i data-icon="close"></i></button>
+        </header>
+        <div id="modalBody"></div>
+        <p id="modalError" role="alert" hidden></p>
+        <div id="modalFoot"></div>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <noscript>请启用 JavaScript 以运行本地识别工具。 Enable JavaScript to parse files locally.</noscript>
+    <script>(() => {
+  // src/rules.js
+  var brands = [
+    ["Siemens", "西门子", "SIMATIC", "SINAMICS", "SITOP", "SCALANCE"],
+    ["Mitsubishi Electric", "三菱电机", "三菱", "MITSUBISHI", "MELSEC", "MELSERVO"],
+    ["Panasonic", "松下电器", "松下", "MINAS", "NAIS"],
+    ["Omron", "欧姆龙", "欧姆龍", "欧姆隆", "SYSMAC"],
+    ["Schneider Electric", "施耐德电气", "施耐德", "SCHNEIDER", "TELEMECANIQUE"],
+    [
+      "Allen-Bradley",
+      "罗克韦尔",
+      "洛克威尔",
+      "ALLEN BRADLEY",
+      "ROCKWELL AUTOMATION",
+      "ROCKWELL",
+      "A-B",
+      "AB"
+    ],
+    ["ABB", "ABB"],
+    ["Yaskawa", "安川电机", "安川", "安川電機"],
+    ["Delta", "台达", "台達", "DELTA ELECTRONICS"],
+    ["Keyence", "基恩士", "基恩斯"],
+    ["SMC", "SMC"],
+    ["Festo", "费斯托", "費斯托"],
+    ["SICK", "西克", "施克"],
+    ["Beckhoff", "倍福"],
+    ["Phoenix Contact", "菲尼克斯电气", "菲尼克斯"],
+    ["ifm", "易福门", "易福門"],
+    ["Autonics", "奥托尼克斯", "奥托尼克"],
+    ["Pepperl+Fuchs", "倍加福", "PEPPERL FUCHS", "P+F"],
+    ["Fuji Electric", "富士电机", "富士電機", "FUJI"],
+    ["Weintek", "威纶通", "威綸通", "WEINVIEW"]
+  ];
+  var kinds = {
+    plc: ["PLC / 控制器", "PLC / controller"],
+    automation: ["控制系统模块", "Automation module"],
+    io: ["I/O 模块", "I/O module"],
+    hmi: ["触摸屏 / HMI", "HMI panel"],
+    drive: ["变频器", "Frequency drive"],
+    motion: ["驱动系统", "Drive system"],
+    servo: ["伺服驱动器", "Servo drive"],
+    motor: ["伺服电机", "Servo motor"],
+    relay: ["继电器", "Relay"],
+    contactor: ["接触器", "Contactor"],
+    photo: ["光电传感器", "Photoelectric sensor"],
+    proximity: ["接近传感器", "Proximity sensor"],
+    amplifier: ["光纤放大器", "Fiber amplifier"],
+    power: ["电源模块", "Power supply"],
+    network: ["工业通信", "Industrial network"],
+    valve: ["电磁阀", "Solenoid valve"],
+    cylinder: ["气缸", "Pneumatic cylinder"],
+    protector: ["电动机保护器", "Motor protector"],
+    laser: ["激光传感器", "Laser sensor"],
+    vision: ["视觉传感器", "Vision sensor"],
+    other: ["未分类", "Unclassified"]
+  };
+  var rules = [
+    // id, brand, group, product family, example, pattern
+    [
+      "si-s7",
+      "Siemens",
+      "automation",
+      "SIMATIC S7",
+      "6ES7214-1AG40-0XB0",
+      /^6ES7\d{3}-[A-Z0-9]{5}-[A-Z0-9]{4}(?:-Z)?$/
+    ],
+    [
+      "si-hmi",
+      "Siemens",
+      "hmi",
+      "SIMATIC HMI",
+      "6AV2123-2GB03-0AX0",
+      /^6AV[26]\d{3}-[A-Z0-9]{5}-[A-Z0-9]{4}$/
+    ],
+    [
+      "si-drive",
+      "Siemens",
+      "motion",
+      "SINAMICS",
+      "6SL3210-5BE21-1UV0",
+      /^6SL[0-9]{4}-[A-Z0-9]{5}-[A-Z0-9]{4}(?:-Z)?$/
+    ],
+    [
+      "si-net",
+      "Siemens",
+      "network",
+      "SIMATIC NET",
+      "6GK5005-0BA00-1AB2",
+      /^6GK\d{4}-[A-Z0-9]{5}-[A-Z0-9]{4}$/
+    ],
+    ["si-ps", "Siemens", "power", "6EP", "6EP1332-1SH71", /^6EP\d{4}-[A-Z0-9]{5}(?:-[A-Z0-9]{4})?$/],
+    [
+      "si-rt",
+      "Siemens",
+      "contactor",
+      "SIRIUS 3RT",
+      "3RT2016-1BB41",
+      /^3RT[12]\d{3}-[0-9][A-Z]{2}[0-9A-Z]{2}(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "si-rv",
+      "Siemens",
+      "protector",
+      "SIRIUS 3RV",
+      "3RV2011-1JA10",
+      /^3RV[12]\d{3}-[0-9][A-Z]{2}[0-9A-Z]{2}(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "si-mm",
+      "Siemens",
+      "drive",
+      "MICROMASTER",
+      "6SE6440-2UD21-5AA1",
+      /^6SE64[0-9]{2}-[0-9][A-Z]{2}[0-9]{2}-[0-9][A-Z]{2}[0-9]$/
+    ],
+    [
+      "me-fx",
+      "Mitsubishi Electric",
+      "plc",
+      "MELSEC FX",
+      "FX5U-32MR/ES",
+      /^FX(?:[0-35](?:UC|UJ|U|S|G|GA|GC|N|NC|V|SA)?)-\d{1,3}(?:M|E)[RT][A-Z0-9]*\/[A-Z0-9-]{1,8}$/
+    ],
+    [
+      "me-q",
+      "Mitsubishi Electric",
+      "plc",
+      "MELSEC Q",
+      "Q03UDECPU",
+      /^Q\d{1,3}[A-Z]{0,5}CPU(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "me-mr",
+      "Mitsubishi Electric",
+      "servo",
+      "MELSERVO",
+      "MR-J4-40A",
+      /^MR-(?:J[2345](?:S|W[23]|E|B|A|D)?|JE|JH|J2S)-\d{1,4}[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){0,3}$/
+    ],
+    [
+      "me-fr",
+      "Mitsubishi Electric",
+      "drive",
+      "FREQROL",
+      "FR-D720-0.75K",
+      /^FR-[ADEF][78][0-9]{2}[A-Z0-9]*-\d{1,5}(?:\.\d{1,3})?[A-Z0-9]*(?:-[A-Z0-9]+){0,4}$/
+    ],
+    [
+      "me-fxio",
+      "Mitsubishi Electric",
+      "io",
+      "MELSEC FX",
+      "FX3U-4AD",
+      /^FX[1235](?:U|UC|N|G|S)?-\d{1,2}(?:AD|DA|ADDA|TC|PT)(?:-[A-Z0-9]+){0,3}$/
+    ],
+    [
+      "me-qio",
+      "Mitsubishi Electric",
+      "io",
+      "MELSEC Q",
+      "QX42",
+      /^Q[XY]\d{2}[A-Z]?(?:[A-Z0-9]|-[A-Z0-9]{1,4})?$/
+    ],
+    [
+      "me-hg",
+      "Mitsubishi Electric",
+      "motor",
+      "HG",
+      "HG-KR43",
+      /^HG-(?:KR|MR|SR|RR|UR|JR|AK)\d{2,5}[A-Z0-9]{0,5}(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "me-got",
+      "Mitsubishi Electric",
+      "hmi",
+      "GOT2000",
+      "GT2104-RTBD",
+      /^GT2[157]\d{2}-[A-Z0-9]{3,9}(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "pa-driver",
+      "Panasonic",
+      "servo",
+      "MINAS",
+      "MADLN15SG",
+      /^M[A-G]D(?:L[NST]|H[TN]|D[TN]|K[TN])\d{2}[A-Z0-9]{2,5}$/
+    ],
+    [
+      "pa-motor",
+      "Panasonic",
+      "motor",
+      "MINAS",
+      "MSMF042L1U2M",
+      /^M[SHLDFGM][MD][FEJA]\d{3}[A-Z][A-Z0-9]{3,7}$/
+    ],
+    ["pa-cx", "Panasonic", "photo", "CX-400", "CX-411", /^CX-4\d{2}[A-Z]?(?:-[A-Z0-9]+){0,2}$/],
+    ["pa-fp", "Panasonic", "plc", "FP0R", "AFP0RC32T", /^AFP0RC\d{1,3}[A-Z0-9]{1,5}$/],
+    ["pa-inv", "Panasonic", "drive", "VF", "BFV70072F", /^BFV\d{5}[A-Z0-9]{0,3}$/],
+    [
+      "om-cp",
+      "Omron",
+      "plc",
+      "SYSMAC CP",
+      "CP1E-N30DR-A",
+      /^CP[12][EHL]-[A-Z]{1,4}\d{1,3}[A-Z0-9]{1,6}(?:-[A-Z0-9]+){1,2}$/
+    ],
+    [
+      "om-e2",
+      "Omron",
+      "proximity",
+      "E2E",
+      "E2E-X5ME1 2M",
+      /^E2E-X\d+(?:\.\d+)?[A-Z][A-Z0-9]+(?:-[A-Z0-9]+){0,3}(?: \d+(?:\.\d+)?M)?$/
+    ],
+    [
+      "om-e3",
+      "Omron",
+      "photo",
+      "E3Z",
+      "E3Z-D61 2M",
+      /^E3Z-[A-Z]{1,4}\d{2,3}[A-Z0-9]*(?:-[A-Z0-9]+){0,2}(?: \d+(?:\.\d+)?M)?$/
+    ],
+    [
+      "om-relay",
+      "Omron",
+      "relay",
+      "MY",
+      "MY2N-GS-R DC24",
+      /^MY[234][A-Z0-9]*(?:-[A-Z0-9]+){0,3}(?: (?:DC|AC)\d+(?:\/\d+)?V?)?$/
+    ],
+    ["om-ps", "Omron", "power", "S8VK", "S8VK-G06024", /^S8VK-[A-Z]{1,2}\d{5}[A-Z0-9-]*$/],
+    [
+      "om-cj",
+      "Omron",
+      "io",
+      "SYSMAC CJ",
+      "CJ1W-ID211",
+      /^CJ1W-(?:ID|OD|IA|OA|OC|MD|AD|DA)\d{3}[A-Z0-9-]*$/
+    ],
+    [
+      "om-ly",
+      "Omron",
+      "relay",
+      "LY",
+      "LY2N-D2-DC24",
+      /^LY[1234]N?(?:-[A-Z0-9]+){0,2}[ -](?:AC|DC)\d{1,3}(?:\/\d+)?V?$/
+    ],
+    [
+      "se-gv",
+      "Schneider Electric",
+      "protector",
+      "TeSys GV",
+      "GV2ME14",
+      /^GV[23](?:ME|P|L|RT|LE)\d{2,3}[A-Z0-9]{0,4}$/
+    ],
+    ["se-lc", "Schneider Electric", "contactor", "TeSys D", "LC1D09M7", /^LC1D\d{2,3}[A-Z][A-Z0-9]{1,5}$/],
+    [
+      "se-atv",
+      "Schneider Electric",
+      "drive",
+      "Altivar",
+      "ATV320U15N4C",
+      /^ATV(?:12|32|61|71|212|310|320|340|6[0-9]{2}|9[0-9]{2})[A-Z0-9]{4,13}$/
+    ],
+    [
+      "se-tm",
+      "Schneider Electric",
+      "plc",
+      "Modicon",
+      "TM221CE16R",
+      /^TM2(?:21|41|51|62)[A-Z]{1,5}\d{1,3}[A-Z0-9]{1,6}$/
+    ],
+    [
+      "ab-cpu",
+      "Allen-Bradley",
+      "plc",
+      "Logix",
+      "1769-L33ER",
+      /^(?:1756|1769|5069)-L\d{2,3}[A-Z0-9]{0,7}(?:\/[A-Z])?$/
+    ],
+    [
+      "ab-io",
+      "Allen-Bradley",
+      "io",
+      "Logix I/O",
+      "1756-IB16",
+      /^(?:1756|1769|1734|5069)-[IO][A-Z]{1,4}\d{1,3}[A-Z0-9-]*(?:\/[A-Z])?$/
+    ],
+    [
+      "ab-hmi",
+      "Allen-Bradley",
+      "hmi",
+      "PanelView",
+      "2711P-T7C21D8S",
+      /^2711P-[A-Z]\d{1,2}[A-Z][A-Z0-9]{3,10}$/
+    ],
+    [
+      "ab-adapter",
+      "Allen-Bradley",
+      "network",
+      "POINT I/O",
+      "1734-AENTR",
+      /^1734-A(?:ENTR?|ENTR?K|DNT|CNR)(?:\/[A-Z])?$/
+    ],
+    [
+      "ab-ethernet",
+      "Allen-Bradley",
+      "network",
+      "ControlLogix Ethernet",
+      "1756-EN2T",
+      /^1756-EN(?:BT|[234]T[RSKF]*)(?:\/[A-Z])?$/
+    ],
+    [
+      "abb-acs",
+      "ABB",
+      "drive",
+      "ACS",
+      "ACS355-03E-04A1-4",
+      /^ACS\d{3}-[0-9]{2}[A-Z]?-[0-9A-Z]{3,6}-\d(?:\+[A-Z]\d{3})*$/
+    ],
+    [
+      "ya-sgd",
+      "Yaskawa",
+      "servo",
+      "Sigma",
+      "SGD7S-2R8A00A",
+      /^SGD(?:7[SW]|V|[A-Z]{1,2})-[A-Z0-9]{6,14}(?:-[A-Z0-9]+){0,2}$/
+    ],
+    [
+      "ya-sgm",
+      "Yaskawa",
+      "motor",
+      "Sigma",
+      "SGM7J-04AFC6S",
+      /^SGM(?:7[A-Z]|[A-Z]{1,2})-[A-Z0-9]{5,12}(?:-[A-Z0-9]+)?$/
+    ],
+    ["de-plc", "Delta", "plc", "DVP", "DVP14SS211T", /^DVP\d{2,3}[A-Z]{2}\d{1,4}[A-Z][A-Z0-9-]*$/],
+    ["de-drive", "Delta", "drive", "VFD", "VFD015EL43A", /^VFD\d{3,4}[A-Z]{1,3}\d{2}[A-Z][A-Z0-9-]*$/],
+    ["de-servo", "Delta", "servo", "ASDA", "ASD-B2-0421-B", /^ASD-[ABM]\d[A-Z]?-\d{4}-[A-Z][A-Z0-9-]*$/],
+    ["ke-pz", "Keyence", "photo", "PZ-G", "PZ-G51N", /^PZ-G\d{2}[A-Z]{1,3}(?:-[A-Z0-9]+)?$/],
+    ["ke-fs", "Keyence", "amplifier", "FS-N", "FS-N11N", /^FS-N\d{2,3}[A-Z]{1,3}(?:-[A-Z0-9]+)?$/],
+    [
+      "ke-lr",
+      "Keyence",
+      "laser",
+      "LR-Z",
+      "LR-ZB250AN",
+      /^LR-Z[A-Z]{1,3}\d{2,4}[A-Z]{1,5}(?:-[A-Z0-9]+)?$/
+    ],
+    ["ke-iv", "Keyence", "vision", "IV", "IV3-500CA", /^IV[234]?-\d{3,4}[A-Z]{1,4}(?:-[A-Z0-9]+)?$/],
+    [
+      "sm-sy",
+      "SMC",
+      "valve",
+      "SY",
+      "SY5120-5LZD-01",
+      /^SY[3579]\d{3}-[0-9A-Z]{2,9}-(?:[A-Z0-9]+-){0,4}[A-Z0-9]+$/
+    ],
+    [
+      "fe-cyl",
+      "Festo",
+      "cylinder",
+      "DSBC",
+      "DSBC-32-100-PPVA-N3",
+      /^DSBC-\d{2,3}-\d{1,4}-[A-Z]{1,5}(?:-[A-Z0-9]+){1,5}$/
+    ],
+    ["sk-wt", "SICK", "photo", "WTB", "WTB4-3P3161", /^WTB\d{1,2}[A-Z]*-\d[A-Z]\d{3,6}[A-Z0-9-]*$/],
+    ["be-el", "Beckhoff", "io", "EtherCAT EL", "EL1008", /^EL[12]\d{3}(?:-\d{4})?$/],
+    [
+      "ph-ps",
+      "Phoenix Contact",
+      "power",
+      "QUINT",
+      "QUINT-PS/1AC/24DC/10",
+      /^QUINT(?:4)?-PS\/[123]AC\/\d{1,3}DC\/\d{1,3}(?:\.\d+)?(?:\/[A-Z0-9-]+)*$/
+    ],
+    [
+      "au-pr",
+      "Autonics",
+      "proximity",
+      "PR",
+      "PR18-8DN",
+      /^PR(?:T|C|CM)?\d{2}-\d+(?:\.\d+)?[AD][NP][A-Z0-9]*(?:-[A-Z0-9]+)?$/
+    ],
+    [
+      "pf-nb",
+      "Pepperl+Fuchs",
+      "proximity",
+      "NBB / NBN",
+      "NBB5-18GM50-E2",
+      /^NB[BN]\d+(?:\.\d+)?-\d{1,3}GM\d{1,3}[A-Z0-9]*-[A-Z0-9]+(?:-[A-Z0-9]+){0,3}$/
+    ],
+    [
+      "fu-frn",
+      "Fuji Electric",
+      "drive",
+      "FRENIC",
+      "FRN0005C2S-4E",
+      /^FRN\d+(?:\.\d+)?(?:C[12]|E[23]|G[12])[A-Z]{1,3}-[247][A-Z0-9-]+$/
+    ],
+    ["we-mt", "Weintek", "hmi", "MT", "MT8071IE", /^MT[68]\d{3}(?:IE|IP|IH|XE|XI|IH[0-9]|IE[0-9])$/],
+    ["if-ig", "ifm", "proximity", "IG", "IG6210", /^IG(?:\d{4}|S\d{3})$/]
+  ].map(([id, brand, kind, family, example2, pattern]) => ({ id, brand, kind, family, example: example2, pattern }));
+  function matchRule(code) {
+    return rules.find((r) => r.pattern.test(code));
+  }
+
+  // src/normalize.js
+  function clean(value) {
+    return String(value ?? "").normalize("NFKC").replace(/[\u200B-\u200F\u2060\uFEFF\u00AD]/g, "").replace(/[‐‑‒–—―−﹣]/g, "-").replace(/[\u00a0\t\r\n ]+/g, " ").trim().toUpperCase();
+  }
+  function normalizeModel(value) {
+    return clean(value).replace(/\s*([./-])\s*/g, "$1").replace(
+      /^(6(?:ES7|AV[26]|SL\d|GK\d|EP\d)) ?(\d{3})-?([A-Z0-9]{5})-?([A-Z0-9]{4})(-Z)?$/,
+      (_, prefix, code, a, b, z) => prefix + code + "-" + a + "-" + b + (z || "")
+    );
+  }
+  var aliases = new Map(brands.flatMap(([name2, ...rest]) => [name2, ...rest].map((a) => [clean(a), name2])));
+  var brandTokens = new RegExp(
+    "(?:^|[^A-Z0-9])(" + [...aliases.keys()].sort((a, b) => b.length - a.length).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Z0-9])",
+    "g"
+  );
+  function canonicalBrand(name2) {
+    return aliases.get(clean(name2)) || String(name2 ?? "").trim();
+  }
+  function findBrands(value) {
+    const matches = [];
+    for (const m of clean(value).matchAll(brandTokens)) {
+      const start = m.index + m[0].length - m[1].length;
+      const end = start + m[1].length;
+      if (/^[A-Z]/.test(m[1]) && (/[A-Z0-9][-./_+#]$/.test(m.input.slice(0, start)) || /^[-./_+#][A-Z0-9]/.test(m.input.slice(end))))
+        continue;
+      matches.push({ start, end: start + m[1].length, brand: aliases.get(m[1]) });
+    }
+    return matches;
+  }
+
+  // src/quantity.js
+  var units = {
+    pcs: "PIECES|PIECE|PCS|PC|UNITS|UNIT|EACH|EA|NOS|个|只|件|台|块|支|片|枚|根|颗",
+    kit: "KITS|KIT|套件",
+    set: "SETS|SET|套|组",
+    pair: "PAIRS|PAIR|PRS|PR|对|双",
+    box: "BOXES|BOX|箱|盒",
+    pack: "PACKS|PACK|PKS|PK|包",
+    roll: "ROLLS|ROLL|卷",
+    m: "METRES|METRE|METERS|METER|米|M",
+    kg: "KGS|KG|千克|公斤"
+  };
+  var unitMap = new Map(Object.entries(units).flatMap(([k, v]) => v.split("|").map((a) => [a, k])));
+  var unitPattern = "(?:" + [...unitMap.keys()].sort((a, b) => b.length - a.length).join("|") + ")(?![A-Z0-9])";
+  var numberPattern = "(?:[0-9]{1,3}(?:,[0-9]{3}){1,3}|[0-9]{1,10})(?:[.][0-9]{1,6})?";
+  var label = "(?:Q(?:UANTITY|TY|['’]TY|[.]TY)|QUANT[.]?|数量|需求量|采购量|数目)";
+  var explicit = new RegExp(
+    "(^|[^A-Z0-9.,/+-])(?:(" + label + ")[. ]*[:=#*-]? *|([X×*]) *)?(" + numberPattern + ") *(?:(" + unitPattern + ")|([X×*])(?= |$)|(?=$|[^A-Z0-9.,/+-]|[.,](?![0-9])))",
+    "g"
+  );
+  var cellPattern = new RegExp(
+    "^(?:" + label + "[. ]*[:=#*-]? *)?(" + numberPattern + ") *(" + unitPattern + ")?[.]?$"
+  );
+  var range = /(?:^|[^A-Z0-9])\d+(?:\.\d+)? *[-~至到\/] *\d+|(?:^|[^\d])[-+] *\d+ *(?:PCS?|件|台|套|个|只|SETS?)/;
+  var normalizeUnit = (raw) => unitMap.get(clean(raw)) || clean(raw).toLowerCase();
+  var validQty = (qty) => Number.isFinite(qty) && qty > 0 && qty <= 999999999 && /^\d+(?:\.\d{1,6})?$/.test(String(qty));
+  var number = (raw) => Number(raw.replaceAll(",", ""));
+  var empty = (issue) => ({ qty: null, unit: "", issues: [issue] });
+  function readQtyCell(raw, rawUnit = "") {
+    const cell = clean(raw);
+    const unit = normalizeUnit(rawUnit);
+    if (!cell) return { ...empty("missingQty"), unit };
+    const m = cell.match(cellPattern);
+    if (!m || !validQty(number(m[1]))) return { ...empty("invalidQty"), unit };
+    const suffix = normalizeUnit(m[2]);
+    const issues = [];
+    if (suffix && unit && suffix !== unit) issues.push("unitConflict");
+    if (unit && !Object.hasOwn(units, unit)) issues.push("unfamiliarUnit");
+    return { qty: number(m[1]), unit: unit || suffix, issues };
+  }
+  function readAmounts(gap) {
+    const amounts = [];
+    const text = clean(gap).replace(/,(?= |[A-Z]|$)/g, " ").replace(/(?<!\d),(?=\d)/g, " ");
+    for (const m of text.matchAll(explicit)) {
+      if (!m[2] && !m[3] && !m[5] && !m[6]) continue;
+      const start = m.index + m[1].length;
+      const end = m.index + m[0].length;
+      const n = number(m[4]);
+      const invalid = !validQty(n) || range.test(text.slice(Math.max(0, start - 14), end + 10));
+      amounts.push({
+        start,
+        end,
+        qty: invalid ? null : n,
+        unit: normalizeUnit(m[5]),
+        issues: invalid ? ["invalidQty"] : []
+      });
+    }
+    return amounts;
+  }
+  function fromAmounts(list) {
+    if (list.length !== 1) return empty(list.length ? "ambiguousQty" : "missingQty");
+    const { qty, unit, issues } = list[0];
+    return { qty, unit, issues: [...issues] };
+  }
+  function assignQuantities(text, spans) {
+    if (!spans.length) return [];
+    const gaps = spans.map((s, i) => text.slice(i ? spans[i - 1].end : 0, s.start));
+    gaps.push(text.slice(spans.at(-1).end));
+    const amounts = gaps.map(readAmounts);
+    if (spans.length === 1) {
+      const all = amounts.flat();
+      if (all.length) return [fromAmounts(all)];
+      const bare = gaps[1].trim().match(/^(?:[,;:|] *)?([1-9]\d{0,7})$/);
+      if (bare) return [{ qty: Number(bare[1]), unit: "", issues: ["bareQty"] }];
+      const invalid = gaps.some((g) => range.test(g) || /(?:QTY|数量) *[:=]? *[-+0-9]/.test(g));
+      return [empty(invalid ? "invalidQty" : "missingQty")];
+    }
+    if (!amounts[0].length && amounts.slice(1).every((a) => a.length === 1))
+      return amounts.slice(1).map(fromAmounts);
+    if (!amounts.at(-1).length && amounts.slice(0, -1).every((a) => a.length === 1))
+      return amounts.slice(0, -1).map(fromAmounts);
+    const ambiguous = amounts.some((a) => a.length);
+    return spans.map(() => empty(ambiguous ? "ambiguousQty" : "missingQty"));
+  }
+
+  // src/parser.js
+  var limits = {
+    rows: 1e4,
+    length: 2e6,
+    line: 4096,
+    items: 2e4,
+    columns: 256,
+    cells: 15e4
+  };
+  var ParseError = class extends Error {
+    constructor(code, line = 0) {
+      super(code);
+      this.name = "ParseError";
+      this.code = code;
+      this.line = line;
+    }
+  };
+  var tokenPattern = /[A-Z0-9]+(?:[-./_+#][A-Z0-9]+)*/g;
+  var ignore = /^(?:(?:[0-9.]+(?:V(?:AC|DC)?|VAC|VDC|VOLT[S]?|MA|A|W|KW|MW|HZ|KHZ|MHZ|RPM|M|FT|KG|G|CM|MM|BIT|MB|GB|PIN|P|HP|KVA|PH|PHASE|AMP|AMPS|PCS?|EA|NOS|SETS?|UNITS?|PAIRS?|BOXES|PACKS?|ROLLS?|DAYS?|WEEKS?|USD|EUR|RMB|CNY))|(?:AC|DC|IP|DI|DO|AI|AO|USD|CNY|EUR|RMB|ISO|DIN|EN|QTY|REV|VER|V|X|S\/N|ITEM|LINE)[./-]?[0-9.]+V?|(?:RFQ|PO|PI|SO|INV|ORDER|QUOTE|REF|INQUIRY|REQ|TEL|FAX|PHONE|VAT|DATE|ZIP|MOQ|LOT|ID|HS|SN)[-_/#]?\d[\w./-]*|(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}|(?:S7|S5)-\d{3,4}|\d+\/\d+(?:HZ|V|VAC|VDC)|[1-9]\d?PHASE|[0-9.]+X[0-9.]+(?:X[0-9.]+)?(?:MM|CM)?|[0-9.]+(?:VAC|VDC|V|KW|HZ)\/[0-9.]+(?:VAC|VDC|V|KW|HZ))$/;
+  var indicator = /(?:^|[^A-Z0-9])(?:P\/?N|MPN|PART(?: +(?:NO|NUMBER))?|MODEL|TYPE|SKU|型号|料号|订货号)[. #:=]*$/;
+  var separator = /[;；、|\n]/;
+  var once = (parts) => [...new Set(parts.filter(Boolean))];
+  function prepare(value) {
+    return clean(
+      String(value).replace(
+        /([A-Za-z0-9./-]{4,})x(\d{1,5})(?=$|[^A-Za-z0-9])/g,
+        (all, model, n) => matchRule(normalizeModel(model)) ? model + " ×" + n : all
+      )
+    ).replace(/[0-9]+(?:[.,]\d+)? *\/ *(?:PCS?|EACH|EA|SETS?|UNITS?)\b/g, " ").replace(/(?:HTTPS?:\/\/|WWW\.)[^\s，。；;]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/g, " ").replace(
+      /(?:^|[^A-Z0-9])(?:S\/N|SERIAL(?: NO| NUMBER)?|序列号) *[.:#]* *[A-Z0-9][A-Z0-9./_-]*/g,
+      " "
+    ).replace(/\b(?:19|20)\d\d[-./]\d{1,2}[-./]\d{1,2}\b/g, " ").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(\d{1,3}(?:\/\d{1,3})?) *V *(DC|AC)\b/g, "$1 $3$2V").replace(/\b((?:MY|LY)[1234][A-Z0-9-]*) +(DC|AC) +(\d{1,3}(?:\/\d{1,3})?) *V\b/g, "$1 $2$3V").replace(/\bCPU +(?:1[25]\d\d[A-Z]?|[34]\d\d[A-Z]?)(?= |$)/g, " ").replace(/\b(6EP\d) +(?=\d{3}[ -])/g, "$1").replace(
+      /\b(6(?:ES7|AV[26]|SL\d|GK\d)) *(\d{3})[ -]*([A-Z0-9]{5})[ -]*([A-Z0-9]{4})(?=$|[^A-Z0-9])/g,
+      "$1$2-$3-$4"
+    ).replace(
+      /(^|[^A-Z0-9])((?:MR|FR|FX[0-9][A-Z]*|CP[12][A-Z]|E[23][A-Z]|PZ|FS|CX|17[0-9]{2}) *(?:- *[A-Z0-9.]+ *){1,4})/g,
+      (all, before, block) => {
+        const candidate = block.trim().replaceAll(" ", "");
+        return matchRule(candidate) ? before + candidate + (block.endsWith(" ") ? " " : "") : all;
+      }
+    ).replace(/(?<=[A-Z0-9]) - (?=[A-Z0-9])/g, " ").replace(/(FX[0-9][A-Z]*-\d+[ME][RT][A-Z0-9]*) *\/ *([A-Z]{1,5})(?=$|[^A-Z0-9])/g, "$1/$2").replace(/(^|[^A-Z0-9/_+.#-])(\d{1,6})X(?=[A-Z0-9][A-Z0-9./-]{4})/g, "$1$2X ").replace(
+      /([A-Z0-9./-]{4,})X(\d{1,5})(?=$|[^A-Z0-9])/g,
+      (all, model, n) => !matchRule(normalizeModel(all)) && matchRule(normalizeModel(model)) ? model + " X" + n : all
+    );
+  }
+  function maybeCode(token, explicit2) {
+    if (token.length > 80 || token.length < 3 || !/\d/.test(token)) return false;
+    if (ignore.test(token) || /^(?:\d+[-./]){1,4}\d+$/.test(token)) return false;
+    if (explicit2 && /^\d{4,20}$/.test(token)) return true;
+    if (!/[A-Z]/.test(token)) return false;
+    if (explicit2) return true;
+    return token.length >= 5 && /[A-Z]{2,}|[A-Z][0-9][A-Z]|^[0-9]{3,}-[A-Z]/.test(token) && (/[./_#-]/.test(token) || /\d{2,}/.test(token));
+  }
+  function spansOf(text, context) {
+    const spans = [];
+    const hints = findBrands(text);
+    for (const m of text.matchAll(tokenPattern)) {
+      const start = m.index;
+      if (start < (spans.at(-1)?.end || 0)) continue;
+      let end = start + m[0].length;
+      const tail = text.slice(end);
+      const extra = /^E[23][A-Z]-/.test(m[0]) ? tail.match(/^ \d{1,3}(?:\.\d+)?M(?![A-Z0-9])/) : /^(?:MY|LY)[1234]/.test(m[0]) ? tail.match(/^ (?:AC|DC)\d{1,3}(?:\/\d{1,3})?V?(?![A-Z0-9])/) : null;
+      if (extra) end += extra[0].length;
+      const original = text.slice(start, end);
+      const model = normalizeModel(original);
+      const rule = matchRule(model);
+      const local = context.catalog?.get(model);
+      const labeled = indicator.test(text.slice(0, start));
+      if (!local && !rule && !labeled) {
+        if (/^\d+$/.test(model) && !(context.designated && text === model)) continue;
+        if (/^(?:QTY|Q\.TY|QUANTITY|QUANT)\.?\d/.test(model) && readQtyCell(model).qty) continue;
+      }
+      if (!rule && !local && !maybeCode(model, labeled || context.designated || !!context.brand || hints.length > 0))
+        continue;
+      if (!rule && !local && hints.some((h) => start === h.start && end === h.end)) continue;
+      const issues = [];
+      if (!local && !rule) issues.push("unmatched");
+      if (rule?.id === "om-relay" && !extra) issues.push("coil");
+      if (rule?.id === "si-s7" && model.endsWith("-Z")) issues.push("suffix");
+      if (rule && !extra && /^[-/_+#]/.test(tail)) {
+        issues.push("suffix");
+        if (/^- /.test(tail)) end++;
+      }
+      if (rule && local && clean(rule.brand) !== clean(local.brand)) issues.push("catalogConflict");
+      spans.push({ model, original, start, end, rule, local, issues });
+    }
+    return { spans, hints };
+  }
+  function extractSegment(input2, context) {
+    const text = prepare(input2).replace(/[A-Z0-9./_#-]+(?:\+[A-Z0-9./_#-]+)+/g, (code) => {
+      const parts = code.split("+");
+      return parts.every((c) => matchRule(normalizeModel(c)) || context.catalog?.has(c)) ? parts.join(" + ") : code;
+    });
+    const { spans, hints } = spansOf(text, context);
+    const amounts = assignQuantities(text, spans);
+    const globalHints = once(hints.map((h) => h.brand));
+    return spans.map((s, i) => {
+      const prior = spans[i - 1]?.end || 0;
+      const between = hints.filter((h) => h.start >= prior && h.end <= s.start).map((h) => h.brand);
+      const aliases2 = spans.length === 1 ? globalHints : between.length ? between : globalHints.length === 1 && hints.length === 1 && i === 0 ? globalHints : [];
+      const supplied = once([context.brand, ...aliases2]);
+      const inferred = s.local?.brand || s.rule?.brand;
+      const brand = inferred || supplied[0] || "";
+      const issues = [...s.issues];
+      if (supplied.some((a) => clean(a) !== clean(brand))) issues.push("brandConflict");
+      const kind = s.local?.kind || s.rule?.kind || "other";
+      const family = s.rule?.family || "";
+      const method = s.local ? "catalog" : s.rule ? "pattern" : "candidate";
+      return {
+        model: s.model,
+        original: s.original,
+        brand,
+        kind,
+        family,
+        method,
+        rule: s.rule?.id || "",
+        hints: supplied,
+        issues,
+        amount: amounts[i]
+      };
+    });
+  }
+  function parseRow(entry, catalog2) {
+    const { input: input2, brand, designated, qty, unit, formula, raw, line, sheet } = entry;
+    const ctx = { brand: canonicalBrand(brand), catalog: catalog2, designated };
+    let parts = String(input2 ?? "").split(separator).filter((s) => s.trim());
+    let items = parts.flatMap((s) => extractSegment(s, ctx));
+    if (parts.length > 1 && items.length === 1) {
+      const joint = extractSegment(parts.join(" "), ctx);
+      if (joint.length === 1) items = joint;
+    }
+    if (items.length === 0 && designated && /^[A-Z0-9][A-Z0-9._+#/-]{1,79}$/.test(clean(input2)) && /\d/.test(clean(input2))) {
+      const code = normalizeModel(input2);
+      const local = catalog2?.get(code);
+      items.push({
+        model: code,
+        original: String(input2),
+        brand: local?.brand || ctx.brand,
+        kind: local?.kind || "other",
+        family: "",
+        rule: "",
+        method: local ? "catalog" : "candidate",
+        hints: once([ctx.brand]),
+        issues: local ? ctx.brand && ctx.brand !== local.brand ? ["brandConflict"] : [] : ["unmatched"],
+        amount: { qty: null, unit: "", issues: ["missingQty"] }
+      });
+    }
+    const alternative = items.length > 1 && /\bOR\b|或/.test(clean(input2));
+    return items.map(({ amount, ...item }) => {
+      let use = amount;
+      if (qty !== void 0 && (clean(qty) || amount.qty == null)) {
+        const cell = readQtyCell(qty, unit);
+        if (items.length > 1 && clean(qty)) {
+          use = { qty: null, unit: cell.unit, issues: ["ambiguousQty"] };
+        } else {
+          use = cell;
+          if (amount.qty != null && (amount.qty !== cell.qty || amount.unit && cell.unit && amount.unit !== cell.unit)) {
+            use.issues.push("qtyConflict");
+          }
+          if (!cell.unit && cell.qty === amount.qty) use.unit = amount.unit;
+        }
+      } else if (unit) {
+        const u = normalizeUnit(unit);
+        if (amount.unit && amount.unit !== u) use.issues.push("unitConflict");
+        use.unit = u;
+      }
+      const fractional = use.qty !== null && !Number.isInteger(use.qty) && !["m", "kg", ""].includes(use.unit);
+      const issues = once([
+        ...item.issues,
+        ...use.issues,
+        formula && "formula",
+        entry.hidden && "hidden",
+        entry.ambiguous && "multiColumn",
+        entry.unitConflict && "unitConflict",
+        alternative && "alternative",
+        fractional && "fraction"
+      ]);
+      return {
+        ...item,
+        qty: use.qty,
+        unit: use.unit,
+        issues,
+        line,
+        sheet: sheet || "",
+        raw,
+        edited: false
+      };
+    });
+  }
+  function parseEntries(entries, options = {}) {
+    const items = [], skipped = [];
+    let chars = 0;
+    if (entries.length > limits.rows) throw new ParseError("tooManyRows");
+    for (const entry of entries) {
+      if (!entry.raw?.trim()) continue;
+      chars += entry.raw.length;
+      if (chars > limits.length) throw new ParseError("tooLong");
+      if (entry.raw.length > limits.line) throw new ParseError("lineLong", entry.line);
+      const hits = parseRow(entry, options.catalog);
+      if (!hits.length)
+        skipped.push({
+          line: entry.line,
+          sheet: entry.sheet || "",
+          raw: entry.raw,
+          reason: entry.formula ? "formula" : "noModel"
+        });
+      for (const hit of hits) {
+        if (items.length >= limits.items) throw new ParseError("tooManyItems");
+        items.push({ id: items.length + 1, ...hit });
+      }
+    }
+    return { items, skipped };
+  }
+  function parseText(text, options = {}) {
+    if (typeof text !== "string") throw new TypeError("Expected a string");
+    if (text.length > limits.length) throw new ParseError("tooLong");
+    const entries = text.split(/\r\n?|\n/).map((raw, i) => ({ raw, input: raw, line: i + 1 }));
+    if (entries.length && entries.at(-1).raw === "") entries.pop();
+    return parseEntries(entries, options);
+  }
+  function groupKey(item) {
+    return JSON.stringify([clean(item.brand), normalizeModel(item.model), normalizeUnit(item.unit)]);
+  }
+  function summarize(items) {
+    const map = /* @__PURE__ */ new Map();
+    for (const item of items) {
+      if (item.excluded || item.issues.length || !validQty(item.qty) || !item.model || !item.brand)
+        continue;
+      const key = groupKey(item);
+      if (!map.has(key))
+        map.set(key, {
+          model: item.model,
+          brand: item.brand,
+          kind: item.kind,
+          unit: item.unit,
+          qty: 0,
+          ids: [],
+          lines: []
+        });
+      const row = map.get(key);
+      row.qty = BigInt(row.qty) + BigInt(Math.round(item.qty * 1e6));
+      row.ids.push(item.id);
+      row.lines.push((item.sheet ? item.sheet + "!" : "") + item.line);
+    }
+    return Array.from(map.values(), (row) => ({ ...row, qty: Number(row.qty) / 1e6 }));
+  }
+
+  // src/table.js
+  function decodeText(input2) {
+    const bytes = input2 instanceof Uint8Array ? input2 : new Uint8Array(input2);
+    if (bytes.length > 10 * 1024 * 1024) throw new ParseError("fileSize");
+    const utf16 = bytes[0] === 255 && bytes[1] === 254 ? "utf-16le" : bytes[0] === 254 && bytes[1] === 255 ? "utf-16be" : "";
+    let text;
+    try {
+      text = new TextDecoder(utf16 || "utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      try {
+        text = new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+      } catch {
+        throw new ParseError("encoding");
+      }
+    }
+    if (text.includes("\0")) throw new ParseError("encoding");
+    return text;
+  }
+  function readDelimited(input2, separator2 = ",") {
+    if (input2.length > limits.length) throw new ParseError("tooLong");
+    const text = input2.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const rows = [];
+    let cells = [], value = "", quoted = false, line = 1, first2 = 1, count = 0, closed = false;
+    function add2() {
+      if (cells.length >= limits.columns || ++count > limits.cells)
+        throw new ParseError("tooManyCells", first2);
+      cells.push(value);
+      value = "";
+      closed = false;
+    }
+    function done() {
+      add2();
+      if (cells.some((c) => c.trim())) rows.push({ cells, line: first2 });
+      if (rows.length > limits.rows + 1) throw new ParseError("tooManyRows");
+      cells = [];
+    }
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      if (quoted) {
+        if (char === '"') {
+          if (text[i + 1] === '"') {
+            value += '"';
+            i++;
+          } else {
+            quoted = false;
+            closed = true;
+          }
+        } else {
+          value += char;
+          if (char === "\n") line++;
+        }
+      } else if (char === separator2) add2();
+      else if (char === "\n") {
+        done();
+        first2 = ++line;
+      } else if (char === '"' && !value) quoted = true;
+      else if (closed && char !== " ") throw new ParseError("malformedCsv", first2);
+      else if (!closed) value += char;
+    }
+    if (quoted) throw new ParseError("malformedCsv", first2);
+    if (value || cells.length || closed) done();
+    return rows;
+  }
+  var qtyHeading = /^(?:数量|采购数量|需求数量|询价数量|订购数量|订货数量|要求数量|需求量|用量|qty|quantity|qtyreqd|requestedqty|requiredqty|orderqty)(pcs?|pieces?|ea|units?|sets?|pairs?|kits?|box(?:es)?|packs?|rolls?|kg|m|个|只|件|台|块|支|片|套|套件|组|对|双|箱|盒|包|卷|米|千克|公斤)?$/;
+  var headers = {
+    model: /^(?:型号|型号规格|规格型号|产品型号|订货型号|设备型号|物料型号|订货号|产品编号|零件号|原厂型号|料号|货号|规格|mpn|pn|model(?:no|number|code)?|manufacturerpart(?:no|number)|part(?:no|num|number|code|id)|catalog(?:ue)?(?:no|number)|orderno|orderingcode|ordercode|reference|sku|part|itemcode|品番)$/,
+    brand: /^(?:品牌|指定品牌|制造商|厂商|厂家|生产厂家|厂牌|品牌名称|brand|manufacturer|make|vendor|mfr|mfg)$/,
+    qty: qtyHeading,
+    unit: /^(?:单位|计量单位|数量单位|采购单位|uom|unit|units|unitofmeasure)$/,
+    desc: /^(?:产品描述|描述|物料描述|品名|名称|物料名称|商品名称|品名规格|产品名称|详细描述|项目描述|型号描述|description|itemdescription|productdescription|product|materialdescription|details|itemname|name|specification)$/,
+    kind: /^(?:类别|产品类别|分类|category|kind|type)$/
+  };
+  var headerKey = (value) => clean(value).toLowerCase().replace(/[\s&._()[\]#:/\\’'’-]/g, "");
+  function detectColumns(rows) {
+    let best = { start: 0, model: -1, brand: -1, qty: -1, unit: -1, desc: -1, kind: -1, header: -1 };
+    let score = 0;
+    for (let index = 0; index < Math.min(20, rows.length); index++) {
+      const found = {}, ambiguous = /* @__PURE__ */ new Set();
+      rows[index].cells.forEach((cell, j) => {
+        const key = headerKey(cell);
+        for (const [k, pattern] of Object.entries(headers)) {
+          if (!pattern.test(key)) continue;
+          if (Object.hasOwn(found, k)) {
+            if (["model", "qty", "unit", "brand"].includes(k)) ambiguous.add(k);
+          } else found[k] = j;
+        }
+      });
+      if (found.model == null && found.desc == null) continue;
+      const points = (found.model != null ? 3 : 0) + Object.keys(found).length;
+      if (points <= score || Object.keys(found).length === 1 && rows[index].cells.length > 1) continue;
+      score = points;
+      best = {
+        start: index + 1,
+        header: index,
+        model: -1,
+        brand: -1,
+        qty: -1,
+        unit: -1,
+        desc: -1,
+        kind: -1,
+        ambiguous: [...ambiguous],
+        ...found
+      };
+    }
+    return best;
+  }
+  function guessSeparator(text) {
+    const sample = text.replace(/^\uFEFF/, "").split(/\r?\n/, 12).filter(Boolean);
+    if (sample.some((s) => s.includes("	"))) return "	";
+    let winner = ",", max = 0;
+    for (const sep of [",", ";", "|"]) {
+      const scores = sample.map((s) => s.split(sep).length - 1);
+      const points = scores.filter((x) => x > 0).length * 2 + scores.reduce((a, x) => a + Math.min(x, 6), 0);
+      if (points > max) {
+        winner = sep;
+        max = points;
+      }
+    }
+    return winner;
+  }
+  function checkMapping(map) {
+    const selected = ["brand", "model", "qty", "unit"].map((k) => map[k]).filter((n) => n >= 0);
+    if (new Set(selected).size !== selected.length) throw new ParseError("duplicateColumn");
+  }
+  function parseTable(rows, options = {}) {
+    const map = options.mapping || detectColumns(rows);
+    checkMapping(map);
+    const heading = map.header >= 0 && map.qty >= 0 ? rows[map.header]?.cells[map.qty] : "";
+    const defaultUnit = normalizeUnit(headerKey(heading).match(qtyHeading)?.[1]);
+    const entries = rows.slice(map.start).map((row) => {
+      const { cells, line, formulas = [] } = row;
+      const get = (k) => map[k] >= 0 ? String(cells[map[k]] ?? "").trim() : void 0;
+      const code = get("model");
+      const rowUnit = get("unit");
+      const description = get("desc");
+      const selected = cells.map((v, i) => [map.brand, map.qty, map.unit].includes(i) ? "" : v);
+      const input2 = code || description || (map.model >= 0 ? "" : selected.join(" "));
+      const raw = cells.join(" | ");
+      const formula = /^[=+@]/.test(input2.trim()) || formulas.some(
+        (i) => map.model < 0 || [map.model, map.qty, map.brand, map.unit, map.desc].includes(i)
+      );
+      return {
+        line,
+        sheet: options.sheet || "",
+        input: input2,
+        raw,
+        designated: !!code,
+        formula,
+        hidden: !!row.hidden,
+        ambiguous: !!map.ambiguous?.length,
+        brand: get("brand"),
+        qty: get("qty"),
+        unit: rowUnit || defaultUnit,
+        unitConflict: !!(rowUnit && defaultUnit && normalizeUnit(rowUnit) !== defaultUnit)
+      };
+    });
+    return { ...parseEntries(entries, options), mapping: map };
+  }
+  function parse(input2, options = {}) {
+    if (typeof input2 !== "string") throw new TypeError("Expected a string");
+    if (input2.length > limits.length) throw new ParseError("tooLong");
+    if (options.format === "text") return parseText(input2, options);
+    const tabular = ["csv", "tsv"].includes(options.format);
+    if (tabular || /[\t,;|]/.test(input2)) {
+      const sep = options.format === "tsv" ? "	" : guessSeparator(input2);
+      let rows;
+      try {
+        rows = readDelimited(input2, sep);
+      } catch (e) {
+        if (tabular || sep === "	") throw e;
+      }
+      if (rows && (tabular || sep === "	" || detectColumns(rows).header >= 0))
+        return parseTable(rows, options);
+    }
+    return parseText(input2, options);
+  }
+  function makeCatalog(rows) {
+    const mapping = detectColumns(rows);
+    if (mapping.brand < 0 || mapping.model < 0) throw new ParseError("catalogHeader");
+    const result2 = /* @__PURE__ */ new Map();
+    for (const { cells, line, formulas = [] } of rows.slice(mapping.start)) {
+      const model = normalizeModel(cells[mapping.model]);
+      const brand = canonicalBrand(cells[mapping.brand]);
+      const kind = String(cells[mapping.kind] || "").trim();
+      if (!model && !brand && !kind) continue;
+      if (!/^[A-Z0-9][-A-Z0-9./+#_]{1,79}$/.test(model) || !brand || brand.length > 70 || kind.length > 60 || formulas.length)
+        throw new ParseError("catalogRow", line);
+      if (result2.has(model)) throw new ParseError("catalogDuplicate", line);
+      result2.set(model, { brand, kind });
+    }
+    if (!result2.size) throw new ParseError("emptyFile");
+    return result2;
+  }
+
+  // src/icons.js
+  var paths = {
+    book: "M4 4h5l3 2 3-2h5v15h-5l-3 2-3-2H4z M12 6v15",
+    help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 2.83c-.8.25-1 1-1 2.17 M12 17h.01",
+    shield: "M12 2 4 5V11c0 6 4 9 8 11 4-2 8-5 8-11V5z M8.5 12l2.5 2.5 5-5",
+    globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2C6 8 6 16 12 22 18 16 18 8 12 2",
+    trash: "M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7m4-7v7",
+    upload: "M3 16v4h18v-4 M12 15V3m-5 5 5-5 5 5",
+    reset: "M4 5v6h6 M4 11a8 8 0 1 1 1 6",
+    adjust: "M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z",
+    scan: "M8 3H3v5 M16 3h5v5 M8 21H3v-5 M16 21h5v-5 M7 8v8m4-8v8m3-8v8m3-8v8",
+    right: "M4 12h16m-7-7 7 7-7 7",
+    left: "M15 6l-6 6 6 6",
+    chevron: "M9 6l6 6-6 6",
+    down: "M6 9l6 6 6-6",
+    db: "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0",
+    copy: "M8 8h12v13H8zM16 5V3H4v13h1",
+    download: "M3 16v4h18v-4 M12 3v12m-5-5 5 5 5-5",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+    plus: "M12 5v14 M5 12h14",
+    info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 11v6M12 7h.01",
+    close: "M6 6l12 12M18 6 6 18",
+    tick: "M5 12l4 4 10-10",
+    warning: "M12 3 2 20h20L12 3z M12 9v4m0 3h.01",
+    edit: "M4 16 17 3l4 4-13 13-5 1z M14 6l4 4",
+    layers: "M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5",
+    table: "M3 4h18v16H3zM3 10h18M3 15h18M10 10v10",
+    folder: "M3 5h6l2 3h10v12H3z",
+    list: "M4 6h1m3 0h12M4 12h1m3 0h12M4 18h1m3 0h12"
+  };
+  function icon(name2) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "icon");
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", paths[name2]);
+    svg.append(path);
+    return svg;
+  }
+
+  // src/report.js
+  var labels = {
+    detail: ["全部明细", "All items"],
+    review: ["待复核", "Review"],
+    summary: ["合并清单", "Grouped"],
+    skipped: ["未提取", "Unparsed"],
+    model: ["产品型号", "Part number"],
+    brand: ["品牌", "Brand"],
+    kind: ["类别", "Category"],
+    family: ["系列", "Family"],
+    qty: ["数量", "Qty"],
+    unit: ["单位", "Unit"],
+    status: ["状态", "Status"],
+    issues: ["复核原因", "Check"],
+    source: ["来源行", "Source row"],
+    raw: ["询价原文", "Original input"],
+    rule: ["规则编号", "Rule ID"],
+    count: ["明细数", "Entries"],
+    note: ["备注", "Note"],
+    pattern: ["格式匹配", "Pattern"],
+    catalog: ["字典命中", "Catalog"],
+    candidate: ["候选", "Candidate"],
+    manual: ["人工确认", "Confirmed"],
+    excluded: ["已排除", "Excluded"],
+    missingQty: ["缺少数量", "No quantity"],
+    ambiguousQty: ["数量不明", "Ambiguous qty"],
+    alternative: ["备选型号", "Alternative parts"],
+    invalidQty: ["数量异常", "Invalid qty"],
+    bareQty: ["数字待核", "Bare number"],
+    fraction: ["非整数", "Fractional count"],
+    unmatched: ["未知型号", "Unknown code"],
+    brandConflict: ["品牌冲突", "Brand conflict"],
+    qtyConflict: ["数量冲突", "Qty conflict"],
+    unitConflict: ["单位冲突", "Unit conflict"],
+    catalogConflict: ["字典冲突", "Catalog conflict"],
+    unfamiliarUnit: ["未知单位", "Unknown unit"],
+    coil: ["核对线圈", "Check coil"],
+    suffix: ["核对后缀", "Check suffix"],
+    formula: ["公式或错误值", "Formula or error"],
+    noModel: ["未找到型号", "No code found"],
+    hidden: ["隐藏行", "Hidden row"],
+    original: ["原始型号", "Initial model"],
+    initial: ["原复核原因", "Initial flags"],
+    supplied: ["原品牌线索", "Brand hints"],
+    multiColumn: ["多列候选", "Multiple columns"]
+  };
+  function label2(key, lang2 = "zh") {
+    return Object.hasOwn(labels, key) ? labels[key][lang2 === "en" ? 1 : 0] : key;
+  }
+  function kindName(key, lang2 = "zh") {
+    return Object.hasOwn(kinds, key) ? kinds[key][lang2 === "en" ? 1 : 0] : key;
+  }
+  var locationOf = (i) => (i.sheet ? i.sheet + "!" : "") + (i.line || "—");
+  function stateOf(i) {
+    return i.excluded ? "excluded" : i.issues.length ? "review" : i.edited ? "manual" : i.method;
+  }
+  function lineList(lines, lang2) {
+    if (lines.length < 4) return lines.join(", ");
+    const segments = [];
+    let start = 0;
+    while (start < lines.length) {
+      const current = lines[start].match(/^(.*?)(\d+)$/);
+      let end = start;
+      if (current)
+        while (end + 1 < lines.length && lines[end + 1] === current[1] + (Number(current[2]) + end + 1 - start))
+          end++;
+      if (end - start >= 2) segments.push(lines[start] + "–" + (Number(current[2]) + end - start));
+      else segments.push(...lines.slice(start, end + 1));
+      start = end + 1;
+    }
+    const display = segments.join(", ");
+    if (display.length < 32e3) return display;
+    return segments.slice(0, 12).join(", ") + (lang2 === "zh" ? " … 详见全部明细" : " … see All items");
+  }
+  function report(result2, options = {}) {
+    const { lang: lang2 = "zh", raw = false } = options;
+    const l2 = (k) => label2(k, lang2);
+    const withRaw = raw ? ["raw"] : [];
+    const sheet = (name2, columns2, rows) => ({ name: l2(name2), rows: [columns2.map(l2), ...rows] });
+    const detail = (items) => items.map((i) => [
+      i.model,
+      i.brand,
+      kindName(i.kind, lang2),
+      i.qty,
+      i.unit,
+      l2(stateOf(i)),
+      i.issues.map(l2).join(" / "),
+      locationOf(i),
+      i.family,
+      i.rule,
+      i.note || "",
+      ...raw ? [i.raw, i.original, i.hints.join(" / "), (i.initialIssues || i.issues).map(l2).join(" / ")] : []
+    ]);
+    const columns = [
+      "model",
+      "brand",
+      "kind",
+      "qty",
+      "unit",
+      "status",
+      "issues",
+      "source",
+      "family",
+      "rule",
+      "note",
+      ...raw ? ["raw", "original", "supplied", "initial"] : []
+    ];
+    const grouped = options.groups || summarize(result2.items);
+    return {
+      summary: sheet(
+        "summary",
+        ["model", "brand", "kind", "qty", "unit", "count", "source"],
+        grouped.map((i) => [
+          i.model,
+          i.brand,
+          kindName(i.kind, lang2),
+          i.qty,
+          i.unit,
+          i.ids.length,
+          lineList(i.lines, lang2)
+        ])
+      ),
+      detail: sheet("detail", columns, detail(result2.items)),
+      review: sheet("review", columns, detail(result2.items.filter((i) => i.issues.length && !i.excluded))),
+      skipped: sheet(
+        "skipped",
+        ["source", "status", ...withRaw],
+        result2.skipped.map((i) => [locationOf(i), l2(i.reason), ...raw ? [i.raw] : []])
+      )
+    };
+  }
+  function spreadsheetText(value) {
+    const s = String(value ?? "");
+    return /^[\s\u0000-\u001f\u200b-\u200f\ufeff]*[=+\-@＝＋－＠]/u.test(s) ? "'" + s : s;
+  }
+  function toCsv(rows) {
+    return "\uFEFF" + rows.map(
+      (row) => row.map((value) => {
+        const s = spreadsheetText(value).replaceAll('"', '""');
+        return '"' + s + '"';
+      }).join(",")
+    ).join("\r\n") + "\r\n";
+  }
+  function toTsv(rows) {
+    return rows.map((row) => row.map((value) => spreadsheetText(value).replace(/[\r\n\t]+/g, " ")).join("	")).join("\n");
+  }
+  function jsonReport(result2, { raw = false } = {}) {
+    const clean2 = (row) => {
+      if (raw) return row;
+      const { raw: source2, original, hints, initialIssues, ...rest } = row;
+      return rest;
+    };
+    return {
+      schemaVersion: 1,
+      summary: summarize(result2.items),
+      items: result2.items.map(clean2),
+      skipped: result2.skipped.map(clean2)
+    };
+  }
+
+  // src/language.js
+  var language = "zh";
+  function setLanguage(next) {
+    language = next;
+  }
+  var lang = () => language;
+  var t = (zh, en) => language === "zh" ? zh : en;
+  var l = (k) => label2(k, language);
+  var category = (k) => kindName(k, language);
+  var ui = {
+    work: ["识别工作台", "Workspace"],
+    rules: ["型号规则", "Rules"],
+    help: ["使用说明", "Help"],
+    offline: ["仅在本机处理", "Offline processing"],
+    heading: ["工业自动化型号识别", "Industrial part number parser"],
+    lead: [
+      "从询价邮件或采购表格中提取型号、品牌和数量，按单位合并重复项。",
+      "Extract parts, brands and quantities from RFQs. Group repeated items by unit."
+    ],
+    source: ["询价原文", "Request"],
+    example: ["演示数据", "Example"],
+    clear: ["清空", "Clear"],
+    choose: ["选择文件或拖到这里", "Choose a file or drop it here"],
+    paste: ["粘贴邮件或清单", "Paste an email or list"],
+    sample: ["载入示例", "Load example"],
+    remap: ["调整列", "Map columns"],
+    parse: ["识别型号", "Parse request"],
+    catalog: ["自定义型号字典", "Custom catalog"],
+    results: ["识别结果", "Results"],
+    copy: ["复制", "Copy"],
+    export: ["导出", "Export"],
+    add: ["补录", "Add"],
+    caution: [
+      "格式匹配仅供初筛。报价前请核对完整订货号、规格和数量。",
+      "Check order codes, specifications and quantities against the manufacturer before quoting."
+    ]
+  };
+  var reasons = {
+    unmatched: [
+      "未命中内置规则或自定义字典，请核对完整型号和品牌。",
+      "Check this code and brand against your supplier. No rule or catalog entry matched."
+    ],
+    missingQty: ["原文未标明可确定的数量。", "No clear quantity in the request."],
+    ambiguousQty: [
+      "同一行有多个型号或多个数量，无法确定对应关系。",
+      "The amounts cannot be assigned to individual parts reliably."
+    ],
+    alternative: [
+      "原文列出了备选型号。请确认要采购的项目，排除其余选项。",
+      "The request may list alternatives. Confirm the requested part and exclude the others."
+    ],
+    invalidQty: [
+      "数量为零、负数、区间或格式异常。请核对。",
+      "Check for a zero, negative amount, range or invalid number."
+    ],
+    bareQty: [
+      "末尾数字没有数量标记，可能是单价。",
+      "A trailing number could be a price. Confirm its meaning."
+    ],
+    fraction: [
+      "计件数量有小数，请核对单位和数量。",
+      "The quantity includes a fraction. Check the amount and unit."
+    ],
+    brandConflict: [
+      "原文中的品牌和型号规则不一致。",
+      "The specified brand conflicts with the identified family."
+    ],
+    catalogConflict: [
+      "自定义字典和内置规则给出的品牌不同。",
+      "The catalog brand differs from the built-in rule."
+    ],
+    qtyConflict: [
+      "数量列和型号列里的数量或单位不同。",
+      "The quantity column and the model text disagree."
+    ],
+    unitConflict: [
+      "表头、数量或单位列的计量单位不一致。",
+      "Check the units in the header, quantity and unit cells."
+    ],
+    unfamiliarUnit: ["单位未收录，请核对计量口径。", "Check this unfamiliar unit."],
+    formula: [
+      "表格中有公式或错误值。仅显示文件保存的值，未重新计算。",
+      "A formula or error is present. Cached values may be stale."
+    ],
+    hidden: [
+      "这行在原表中被隐藏，请确认是否需要采购。",
+      "This source row is hidden. Check that it belongs in the request."
+    ],
+    suffix: ["型号可能带有额外的订货选项，请补全。", "Check for missing option codes."],
+    coil: ["请补充继电器的线圈电压。", "Check the relay coil voltage."],
+    multiColumn: [
+      "检测到多个可能的数量或型号列，请手动确认列。",
+      "Several headers may represent this field. Check the mapping."
+    ]
+  };
+  var errors = {
+    fileSize: [
+      "文件过大。请使用 10 MiB 以内的小表，或将工作表另存为 CSV。",
+      "File or expanded workbook is too large. Use a file below 10 MiB or save a smaller CSV."
+    ],
+    emptyFile: [
+      "没有找到可处理的数据，请检查文件或选择其他工作表。",
+      "No data found. Check the file or choose a different worksheet."
+    ],
+    unsupportedFile: [
+      "请选择 XLSX、CSV、TSV 或 TXT。老版 XLS 和含宏文件请另存为 XLSX。",
+      "Choose XLSX, CSV, TSV or TXT. Save legacy or macro-enabled files as regular XLSX."
+    ],
+    catalogType: ["字典仅支持 CSV 或 TSV，请下载模板填写。", "Use a CSV or TSV file for the catalog."],
+    encoding: [
+      "无法识别文件编码，请另存为 UTF-8 文本。",
+      "Cannot decode this file. Save it as UTF-8 text."
+    ],
+    badXlsx: [
+      "无法读取工作簿。请另存为未加密的标准 XLSX 或 CSV。",
+      "Cannot read this workbook. Save a standard unencrypted XLSX or CSV."
+    ],
+    unsupportedBrowser: [
+      "浏览器无法解压 XLSX，请更新浏览器或改用 CSV。",
+      "Use a current browser or save as CSV."
+    ],
+    tooLong: [
+      "文本太长，请分批导入，每批不超过 200 万字符。",
+      "Split input into batches of at most 2 million characters."
+    ],
+    tooManyRows: ["请分批导入，每批不超过 10,000 行。", "Use batches of up to 10,000 rows."],
+    tooManyItems: ["本批超过 20,000 条明细，请拆分输入。", "Split batches of more than 20,000 items."],
+    tooManyCells: [
+      "请精简到 256 列以内，单表最多 150,000 个单元格。",
+      "Keep up to 256 columns and 150,000 cells per sheet."
+    ],
+    lineLong: ["单行超过 4,096 字符，请拆分。", "Split rows longer than 4,096 characters."],
+    malformedCsv: [
+      "表格引号不成对，请检查或另存为 CSV。",
+      "Check quoted cells or save the table as CSV again."
+    ],
+    duplicateColumn: [
+      "型号、数量、单位和品牌需要选择不同的列。",
+      "Use different columns for model, quantity, unit and brand."
+    ],
+    catalogHeader: [
+      "字典必须有型号和品牌两列，例如 Model,Brand,Category。",
+      "Include Model and Brand columns. Category is optional."
+    ],
+    catalogRow: [
+      "检查字典型号和品牌。仅支持不含空格的字母、数字和常用型号符号。",
+      "Check the catalog model and brand. Use single-token alphanumeric codes with standard separators."
+    ],
+    catalogDuplicate: [
+      "字典含重复型号，请保留唯一记录。",
+      "Catalog contains a duplicate code. Keep one entry per model."
+    ],
+    exportSize: [
+      "导出内容过长，请分批处理或改用 JSON。",
+      "Output exceeds worksheet limits. Split it or export JSON."
+    ],
+    unknown: [
+      "处理未完成，请检查输入文件或换用纯文本。",
+      "Could not process this input. Check the file or use plain text."
+    ]
+  };
+  var describeIssue = (key) => Object.hasOwn(reasons, key) ? t(...reasons[key]) : l(key);
+  var message = (err) => (err.line ? t("第 " + err.line + " 行 · ", "Row " + err.line + " · ") : "") + t(...Object.hasOwn(errors, err.code) ? errors[err.code] : errors.unknown);
+  function translatePage() {
+    document.documentElement.lang = lang() === "zh" ? "zh-CN" : "en";
+    document.title = t("工业自动化型号识别 · Part Parser", "Industrial Part Parser");
+    document.querySelectorAll("[data-i]").forEach((el2) => el2.textContent = t(...ui[el2.dataset.i]));
+  }
+
+  // src/ui.js
+  var $ = (id) => document.getElementById(id);
+  function el(tag, cls, ...children) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    node.append(...children);
+    return node;
+  }
+  function button(text, action, cls = "button", glyph = "") {
+    const node = el("button", cls, text);
+    if (glyph) node.prepend(icon(glyph));
+    node.type = "button";
+    node.onclick = action;
+    return node;
+  }
+  function field(title, control, wide = false) {
+    return el("label", wide ? "formlabel full" : "formlabel", title, control);
+  }
+  function select(id, options, value) {
+    const node = el("select");
+    node.id = id;
+    for (const [v, caption] of options) node.add(new Option(caption, v));
+    if (value != null) node.value = value;
+    return node;
+  }
+  function input(id, value = "", max = 80) {
+    const node = el("input");
+    node.id = id;
+    node.value = value ?? "";
+    node.maxLength = max;
+    node.spellcheck = false;
+    return node;
+  }
+  function name(node, title) {
+    node.setAttribute("aria-label", title);
+    node.title = title;
+  }
+  function toast(text) {
+    $("toast").textContent = text;
+    $("toast").hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => $("toast").hidden = true, 3200);
+  }
+  function error(e, place = "error") {
+    const node = $(place);
+    node.hidden = !e;
+    node.textContent = e ? typeof e === "string" ? e : message(e) : "";
+  }
+  function download(blob, filename) {
+    const a = el("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
+  }
+  var close = () => $("modal").close();
+  function modal(title, { wide = false, submit, onSave, extras = [], cancel } = {}) {
+    const dialog = $("modal");
+    error(null, "modalError");
+    $("modalTitle").textContent = title;
+    dialog.setAttribute("aria-labelledby", "modalTitle");
+    dialog.classList.toggle("wide", wide);
+    $("modalBody").replaceChildren();
+    $("modalFoot").replaceChildren(...extras);
+    if (submit) {
+      const save = el("button", "primary", submit);
+      save.type = "submit";
+      save.id = "save";
+      $("modalFoot").append(button(cancel || t("取消", "Cancel"), close), save);
+    }
+    $("modalForm").onsubmit = async (event) => {
+      event.preventDefault();
+      if (!submit) return;
+      const save = $("save");
+      if (save.disabled) return;
+      try {
+        save.disabled = true;
+        if (await onSave() !== false) close();
+      } catch (e) {
+        error(e, "modalError");
+      } finally {
+        save.disabled = false;
+      }
+    };
+    if (!dialog.open) dialog.showModal();
+    $("modalBody").scrollTop = 0;
+    return $("modalBody");
+  }
+  function previewTable(rows) {
+    const table = el("table");
+    const [head, ...body] = rows;
+    table.append(el("thead", "", el("tr", "", ...head.map((v) => el("th", "", String(v))))));
+    const tb = el("tbody");
+    for (const row of body) {
+      const tr = el("tr");
+      for (const v of row) {
+        const c = el("td", "", String(v ?? ""));
+        c.title = String(v ?? "");
+        tr.append(c);
+      }
+      tb.append(tr);
+    }
+    table.append(tb);
+    return el("div", "preview", table);
+  }
+
+  // src/archive.js
+  var encoder = new TextEncoder();
+  var decoder = new TextDecoder("utf-8", { fatal: true });
+  var MiB = 1024 * 1024;
+  var crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
+    for (let bit = 0; bit < 8; bit++) i = i >>> 1 ^ (i & 1 ? 3988292384 : 0);
+    return i >>> 0;
+  });
+  function checksum(bytes) {
+    let crc = 4294967295;
+    for (const b of bytes) crc = crc >>> 8 ^ crcTable[(crc ^ b) & 255];
+    return (crc ^ 4294967295) >>> 0;
+  }
+  function check(ok, code = "badXlsx") {
+    if (!ok) throw new ParseError(code);
+  }
+  async function inflate(bytes, size) {
+    let stream;
+    try {
+      stream = new DecompressionStream("deflate-raw");
+    } catch {
+      throw new ParseError("unsupportedBrowser");
+    }
+    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+    const out = new Uint8Array(size);
+    let written = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        check(written + value.length <= out.length, "fileSize");
+        out.set(value, written);
+        written += value.length;
+      }
+    } finally {
+      await reader.cancel().catch(() => {
+      });
+    }
+    check(written === size);
+    return out;
+  }
+  function openZip(input2) {
+    const bytes = input2 instanceof Uint8Array ? input2 : new Uint8Array(input2);
+    check(bytes.length <= 10 * MiB, "fileSize");
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = (i) => view.getUint16(i, true), u32 = (i) => view.getUint32(i, true);
+    check(bytes.length >= 22 && u32(0) === 67324752);
+    let end = bytes.length - 22;
+    while (end >= 0 && end >= bytes.length - 65557 && u32(end) !== 101010256) end--;
+    check(end >= 0 && u32(end) === 101010256 && u16(end + 20) + end + 22 === bytes.length);
+    const n = u16(end + 10);
+    check(!u32(end + 4) && n === u16(end + 8) && n > 0 && n <= 1500);
+    let pos = u32(end + 16), total = 0;
+    check(pos + u32(end + 12) === end);
+    const parts = /* @__PURE__ */ new Map();
+    for (let i = 0; i < n; i++) {
+      check(pos + 46 <= end && u32(pos) === 33639248);
+      const flags = u16(pos + 8), method = u16(pos + 10), crc = u32(pos + 16);
+      const packed = u32(pos + 20), size = u32(pos + 24), length = u16(pos + 28), local = u32(pos + 42);
+      total += size;
+      check(size <= 20 * MiB && total <= 56 * MiB, "fileSize");
+      check(!(flags & 1) && (method === 0 || method === 8));
+      check(local + 30 <= end && u32(local) === 67324752 && u16(local + 8) === method);
+      const start = local + 30 + u16(local + 26) + u16(local + 28);
+      check(start + packed <= end && pos + 46 + length <= end);
+      const name2 = decoder.decode(bytes.subarray(pos + 46, pos + 46 + length));
+      check(!parts.has(name2) && !/(?:^|\/)\.\.(?:\/|$)|\\|\0/.test(name2));
+      check(!/vbaProject\.bin$/i.test(name2), "unsupportedFile");
+      parts.set(name2, { start, packed, size, method, crc });
+      pos += 46 + length + u16(pos + 30) + u16(pos + 32);
+    }
+    check(pos === end);
+    return {
+      has: (name2) => parts.has(name2),
+      async read(name2) {
+        check(parts.has(name2));
+        const { start, packed, size, method, crc } = parts.get(name2);
+        const data = bytes.subarray(start, start + packed);
+        const output = method === 8 ? await inflate(data, size) : data;
+        check(output.length === size && checksum(output) === crc);
+        return decoder.decode(output);
+      }
+    };
+  }
+  function zipFiles(files) {
+    const parts = [], central = [];
+    let offset = 0, directoryLength = 0;
+    function header(size, signature) {
+      const h = new DataView(new ArrayBuffer(size));
+      h.setUint32(0, signature, true);
+      return h;
+    }
+    for (const [path, content] of Object.entries(files)) {
+      const name2 = encoder.encode(path), body = encoder.encode(content);
+      check(offset + body.length < 96 * MiB, "exportSize");
+      const crc = checksum(body);
+      const local = header(30, 67324752), entry = header(46, 33639248);
+      const set = (h, index, n) => h.setUint16(index, n, true);
+      for (const [h, delta] of [
+        [local, 0],
+        [entry, 2]
+      ]) {
+        set(h, 4 + delta, 20);
+        set(h, 6 + delta, 2048);
+        set(h, 12 + delta, 33);
+        h.setUint32(14 + delta, crc, true);
+        h.setUint32(18 + delta, body.length, true);
+        h.setUint32(22 + delta, body.length, true);
+        set(h, 26 + delta, name2.length);
+      }
+      set(entry, 4, 20);
+      entry.setUint32(42, offset, true);
+      offset += 30 + name2.length + body.length;
+      directoryLength += 46 + name2.length;
+      parts.push(local.buffer, name2, body);
+      central.push(entry.buffer, name2);
+    }
+    const end = header(22, 101010256);
+    end.setUint16(8, central.length / 2, true);
+    end.setUint16(10, central.length / 2, true);
+    end.setUint32(12, directoryLength, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end.buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+
+  // src/xlsx.js
+  var elements = (parent, tag) => Array.from(parent.getElementsByTagNameNS("*", tag));
+  var first = (parent, tag) => parent.getElementsByTagNameNS("*", tag)[0];
+  function xmlDoc(text) {
+    if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new ParseError("badXlsx");
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    if (first(doc, "parsererror")) throw new ParseError("badXlsx");
+    return doc;
+  }
+  var unescapeExcel = (s) => s.replace(/_x([0-9a-fA-F]{4})_/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  function readString(node) {
+    return unescapeExcel(
+      elements(node, "t").filter((t2) => t2.parentNode.localName !== "rPh").map((t2) => t2.textContent).join("")
+    );
+  }
+  function columnName(i) {
+    let name2 = "";
+    for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26))
+      name2 = String.fromCharCode(65 + (n - 1) % 26) + name2;
+    return name2;
+  }
+  function columnIndex(ref) {
+    const letters = ref.match(/^[A-Z]+/i)?.[0].toUpperCase() || "";
+    let n = 0;
+    for (const letter of letters) n = n * 26 + letter.charCodeAt(0) - 64;
+    return n - 1;
+  }
+  function worksheet(data, strings) {
+    const rows = [];
+    let populated = 0, previous = 0, chars = 0;
+    const sheetData = first(data, "sheetData");
+    if (!sheetData) throw new ParseError("badXlsx");
+    for (const row of elements(sheetData, "row")) {
+      const line = Number(row.getAttribute("r") || previous + 1);
+      if (!Number.isInteger(line) || line <= previous || line > 1048576) throw new ParseError("badXlsx");
+      previous = line;
+      const cells = [], formulas = [];
+      let nextColumn = 0;
+      for (const c of elements(row, "c")) {
+        const idx = c.hasAttribute("r") ? columnIndex(c.getAttribute("r")) : nextColumn;
+        if (idx < nextColumn || idx > 16383) throw new ParseError("badXlsx");
+        nextColumn = idx + 1;
+        const type = c.getAttribute("t"), raw = first(c, "v")?.textContent || "";
+        let value = raw;
+        if (first(c, "f") || type === "e") formulas.push(idx);
+        if (type === "s") {
+          if (!/^\d+$/.test(raw) || +raw >= strings.length) throw new ParseError("badXlsx");
+          value = strings[Number(raw)];
+        } else if (type === "inlineStr") value = readString(c);
+        else if (type === "str") value = unescapeExcel(raw);
+        else if (type === "b") value = ["1", "true"].includes(raw) ? "TRUE" : "FALSE";
+        if (value === "" && !first(c, "f")) continue;
+        if (idx >= limits.columns || ++populated > limits.cells)
+          throw new ParseError("tooManyCells", line);
+        chars += value.length;
+        if (chars > limits.length) throw new ParseError("tooLong");
+        cells[idx] = value || "[formula]";
+      }
+      if (!cells.length) continue;
+      if (rows.length > limits.rows) throw new ParseError("tooManyRows");
+      rows.push({
+        line,
+        cells: Array.from(cells, (v) => v ?? ""),
+        formulas,
+        hidden: ["1", "true"].includes(row.getAttribute("hidden"))
+      });
+    }
+    return rows;
+  }
+  async function openWorkbook(input2) {
+    try {
+      const zip = openZip(input2);
+      const workbook = xmlDoc(await zip.read("xl/workbook.xml"));
+      const rels = xmlDoc(await zip.read("xl/_rels/workbook.xml.rels"));
+      const targets = /* @__PURE__ */ new Map();
+      for (const rel2 of elements(rels, "Relationship")) {
+        if (rel2.getAttribute("TargetMode") === "External" || !rel2.getAttribute("Type")?.endsWith("/worksheet"))
+          continue;
+        const value = rel2.getAttribute("Target");
+        if (!value || /[:\\]|\.\./.test(value)) throw new ParseError("badXlsx");
+        const target = value.startsWith("/") ? value.slice(1) : "xl/" + value.replace(/^\.\//, "");
+        if (target.startsWith("xl/")) targets.set(rel2.getAttribute("Id"), target);
+      }
+      const strings = zip.has("xl/sharedStrings.xml") ? elements(xmlDoc(await zip.read("xl/sharedStrings.xml")), "si").map(readString) : [];
+      const sheets = [];
+      for (const sheet of elements(workbook, "sheet")) {
+        if (["hidden", "veryHidden"].includes(sheet.getAttribute("state"))) continue;
+        const id = Array.from(sheet.attributes).find((a) => a.localName === "id")?.value;
+        if (!targets.has(id)) continue;
+        const path = targets.get(id);
+        sheets.push({
+          name: sheet.getAttribute("name"),
+          async read() {
+            try {
+              return worksheet(xmlDoc(await zip.read(path)), strings);
+            } catch (e) {
+              throw e instanceof ParseError ? e : new ParseError("badXlsx");
+            }
+          }
+        });
+      }
+      if (!sheets.length) throw new ParseError("emptyFile");
+      return sheets;
+    } catch (e) {
+      throw e instanceof ParseError ? e : new ParseError("badXlsx");
+    }
+  }
+  var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  var rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  var pkg = "http://schemas.openxmlformats.org/package/2006/relationships";
+  var main = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  var escapeXml = (v) => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/_x([0-9a-fA-F]{4})_/g, "_x005F_x$1_").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  var styles = xml + `<styleSheet xmlns="${ns}">
+<fonts count="2"><font><sz val="10"/><name val="Helvetica Neue"/></font><font><b/><sz val="10"/><color rgb="FF172B32"/><name val="Helvetica Neue"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDECE9"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="3"><xf xfId="0" numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf xfId="0" numFmtId="0" fontId="1" fillId="2" borderId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf xfId="0" numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  function sheetXml(rows) {
+    const cols = rows[0].map((_, j) => {
+      const measured = Math.max(
+        ...rows.slice(0, 600).map((row) => String(row[j] ?? "").replace(/[^\x00-\x7F]/g, "aa").length)
+      );
+      return `<col min="${j + 1}" max="${j + 1}" width="${Math.min(70, Math.max(15, measured + 6))}" customWidth="1"/>`;
+    }).join("");
+    const body = rows.map((row, y) => {
+      const cells = row.map((v, x) => {
+        if (v == null || v === "") return "";
+        const ref = columnName(x) + (y + 1);
+        if (typeof v === "number" && Number.isFinite(v)) return `<c r="${ref}"><v>${v}</v></c>`;
+        if (String(v).length > 32767) throw new ParseError("exportSize");
+        const style = y === 0 ? 1 : ["单位", "Unit", "来源行", "Source row", "Status", "状态"].includes(rows[0][x]) ? 2 : 0;
+        return `<c r="${ref}" t="inlineStr" s="${style}"><is><t xml:space="preserve">${escapeXml(v)}</t></is></c>`;
+      }).join("");
+      return `<row r="${y + 1}" ht="${y ? 19 : 24}" customHeight="1">${cells}</row>`;
+    }).join("");
+    return xml + `<worksheet xmlns="${ns}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${body}</sheetData><autoFilter ref="A1:${columnName(rows[0].length - 1)}${rows.length}"/></worksheet>`;
+  }
+  function writeWorkbook(sheets) {
+    const files = {};
+    const links = [], titles = [], types = [];
+    sheets.forEach(({ name: name2, rows }, index) => {
+      const id = index + 1, path = "worksheets/sheet" + id + ".xml";
+      links.push(`<Relationship Id="rId${id}" Type="${rel}/worksheet" Target="${path}"/>`);
+      titles.push(`<sheet name="${escapeXml(name2)}" sheetId="${id}" r:id="rId${id}"/>`);
+      types.push(`<Override PartName="/xl/${path}" ContentType="${main}worksheet+xml"/>`);
+      files["xl/" + path] = sheetXml(rows);
+    });
+    files["[Content_Types].xml"] = xml + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${main}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${main}styles+xml"/>${types.join("")}</Types>`;
+    files["_rels/.rels"] = xml + `<Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+    files["xl/workbook.xml"] = xml + `<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets>${titles.join("")}</sheets></workbook>`;
+    files["xl/_rels/workbook.xml.rels"] = xml + `<Relationships xmlns="${pkg}">${links.join("")}<Relationship Id="s" Type="${rel}/styles" Target="styles.xml"/></Relationships>`;
+    files["xl/styles.xml"] = styles;
+    return zipFiles(files);
+  }
+
+  // src/import.js
+  async function readFile(file) {
+    if (file.size > 10 * 1024 * 1024) throw new ParseError("fileSize");
+    if (!file.size) throw new ParseError("emptyFile");
+    const format = file.name.split(".").at(-1).toLowerCase();
+    const buffer = await file.arrayBuffer();
+    if (format === "xlsx") return { file: file.name, sheets: await openWorkbook(buffer) };
+    if (!["txt", "csv", "tsv"].includes(format)) throw new ParseError("unsupportedFile");
+    const text = decodeText(buffer);
+    if (!text.trim()) throw new ParseError("emptyFile");
+    if (format === "txt") return { text };
+    const separator2 = format === "tsv" ? "	" : guessSeparator(text);
+    const rows = readDelimited(text, separator2);
+    return { file: file.name, sheets: [{ name: "", read: async () => rows }] };
+  }
+  function parseSource(source2, catalog2) {
+    if (!source2.rows) return parse(source2.text, { catalog: catalog2 });
+    return parseTable(source2.rows, {
+      mapping: source2.mapping,
+      catalog: catalog2,
+      sheet: source2.sheets[source2.index].name
+    });
+  }
+  function mapFile(source2, catalog2, onImport) {
+    let rows = [], mapping, index = source2.index ?? 0, revision = 0;
+    const body = modal(t("核对表格列", "Check columns"), {
+      wide: true,
+      submit: t("导入并识别", "Import and parse"),
+      onSave() {
+        const data = { ...source2, index, rows, mapping };
+        const result2 = parseSource(data, catalog2);
+        if (!result2.items.length && !result2.skipped.length) throw new ParseError("emptyFile");
+        onImport(data, result2);
+      }
+    });
+    const filename = el("strong", "", source2.file);
+    const sheet = select(
+      "sheet",
+      source2.sheets.map((s, i) => [i, s.name || "CSV / TSV"]),
+      index
+    );
+    const content = el("div", "notices");
+    body.append(filename);
+    if (source2.sheets[0].name)
+      body.append(
+        field(t("工作表（每次导入一张可见表）", "Worksheet (one visible sheet at a time)"), sheet)
+      );
+    body.append(content);
+    function paint() {
+      content.replaceChildren();
+      if (!rows.length) {
+        error(message(new ParseError("emptyFile")), "modalError");
+        return;
+      }
+      const width = rows.reduce((max, row) => Math.max(max, row.cells.length), 0);
+      const headerChoices = [[-1, t("没有表头", "No header")]];
+      for (const [i, row] of rows.slice(0, 50).entries()) {
+        headerChoices.push([
+          i,
+          t("第 " + row.line + " 行", "Row " + row.line) + "  ·  " + row.cells.filter(Boolean).join(" / ").slice(0, 72)
+        ]);
+      }
+      const header = select("headerRow", headerChoices, mapping.header);
+      const fields = el("div", "fields", field(t("表头所在行", "Header row"), header, true));
+      header.onchange = () => {
+        const at = Number(header.value);
+        const detected = detectColumns(at >= 0 ? [rows[at]] : []);
+        mapping = { ...detected, header: at, start: at + 1 };
+        paint();
+      };
+      const example2 = rows[mapping.header < 0 ? 0 : mapping.header]?.cells || [];
+      const columns = Array.from({ length: width }, (_, i) => [
+        i,
+        columnName(i) + (example2[i] ? " · " + example2[i].slice(0, 45) : "")
+      ]);
+      for (const key of ["model", "qty", "brand", "unit"]) {
+        const opts = [
+          [-1, key === "model" ? t("整行扫描", "Scan row") : t("自动识别", "Auto")],
+          ...columns
+        ];
+        const control = select("map-" + key, opts, mapping[key]);
+        if (key === "model" && mapping.model < 0 && mapping.desc >= 0)
+          control.value = String(mapping.desc);
+        control.onchange = () => {
+          mapping[key] = +control.value;
+          if (key === "model") mapping.desc = -1;
+          if (mapping.ambiguous) mapping.ambiguous = mapping.ambiguous.filter((k) => k !== key);
+          showNotice();
+        };
+        fields.append(field(l(key), control));
+      }
+      const note = el("div", "notice");
+      function showNotice() {
+        const lines = [];
+        if (mapping.ambiguous?.length)
+          lines.push(
+            t("多列可用，请重新指定", "Choose among repeated columns") + " " + mapping.ambiguous.map(l).join(" / ")
+          );
+        if (mapping.header < 0)
+          lines.push(
+            t(
+              "没有检测到表头，建议手动指定型号和数量列。",
+              "No header. Assign part number and quantity columns if available."
+            )
+          );
+        if (rows.some((row) => row.hidden))
+          lines.push(t("包含隐藏行，将标为待复核。", "Hidden rows are flagged for review."));
+        if (rows.some((row) => row.formulas?.length))
+          lines.push(t("不执行公式，请核对保存的数值。", "Formulas will not run. Check saved values."));
+        note.hidden = !lines.length;
+        note.textContent = lines.join(" ");
+      }
+      showNotice();
+      const preview = [
+        ["#", ...columns.map(([i]) => columnName(i))],
+        ...rows.slice(Math.max(0, mapping.header), Math.max(0, mapping.header) + 6).map((r) => [r.line, ...columns.map(([i]) => String(r.cells[i] || "").slice(0, 100))])
+      ];
+      content.append(
+        fields,
+        note,
+        el(
+          "small",
+          "",
+          t(
+            "数据预览 · 共 " + (rows.length - mapping.start) + " 行",
+            "Preview · " + (rows.length - mapping.start) + " data rows"
+          )
+        ),
+        previewTable(preview)
+      );
+      $("save").disabled = false;
+    }
+    async function changeSheet() {
+      const current = ++revision;
+      $("save").disabled = true;
+      error(null, "modalError");
+      index = Number(sheet.value);
+      content.replaceChildren(el("p", "", t("正在读取…", "Reading…")));
+      try {
+        const next = await source2.sheets[index].read();
+        if (current !== revision || !content.isConnected || !$("modal").open) return;
+        rows = next;
+        mapping = index === source2.index ? structuredClone(source2.mapping) : detectColumns(rows);
+        if (rows.length > limits.rows + 1) throw new ParseError("tooManyRows");
+        paint();
+      } catch (e) {
+        if (current !== revision || !content.isConnected) return;
+        content.replaceChildren();
+        error(e, "modalError");
+      }
+    }
+    sheet.onchange = changeSheet;
+    changeSheet();
+  }
+
+  // src/results.js
+  var pageSize = 50;
+  var tabs = ["detail", "review", "summary", "skipped"];
+  var resetView = () => {
+    $("search").value = "";
+    $("brandFilter").value = "";
+  };
+  function resultGrid({ edit: edit2, add: add2, group }) {
+    let result2 = { items: [], skipped: [] }, groups = [], repeats = /* @__PURE__ */ new Map();
+    let view = "detail", page = 0, dirty2 = false, rows = [];
+    function setTab(next) {
+      if (next === view) return;
+      view = next;
+      page = 0;
+      resetView();
+      render();
+      $("tabs").querySelector("[aria-pressed=true]")?.focus({ preventScroll: true });
+    }
+    function rowFor(i, index) {
+      const tr = el("tr", i.excluded ? "out" : "");
+      tr.dataset.row = index;
+      const open = () => view === "summary" ? group(i) : view === "skipped" ? add2(i) : edit2(i);
+      const action = button(
+        "",
+        open,
+        "square",
+        view === "summary" ? "chevron" : view === "skipped" ? "plus" : "edit"
+      );
+      name(
+        action,
+        view === "summary" ? t("查看明细 ", "View entries ") + i.model : view === "skipped" ? t("补录第 ", "Add from row ") + i.line + t(" 行", "") : t("编辑 ", "Edit ") + i.model
+      );
+      tr.onclick = (e) => {
+        if (e.target.closest("button") || document.getSelection()?.toString()) return;
+        open();
+      };
+      if (view === "skipped") {
+        tr.className = "skipped";
+        tr.append(
+          el("td", "", locationOf(i)),
+          el("td", "", i.raw),
+          el("td", "", l(i.reason)),
+          el("td", "", action)
+        );
+        return tr;
+      }
+      const id = el("td", "", el("span", "part", i.model));
+      if (view !== "summary") {
+        const line = el(
+          "small",
+          "",
+          i.line ? t("第 " + i.line + " 行", "Row " + i.line) : t("手动补录", "Added")
+        );
+        if (i.sheet) line.title = i.sheet;
+        const n = repeats.get(i.id);
+        if (n && !i.excluded) {
+          const tag = el("span", "repeat", icon("layers"), t("同项 " + n, "×" + n));
+          tag.title = t(
+            "同品牌、型号及单位。合并前请排查重复询价。",
+            "Repeated brand, code and unit. Check for duplicate requests."
+          );
+          line.append(tag);
+        }
+        id.append(line);
+      } else {
+        const a = el(
+          "small",
+          "",
+          t(i.ids.length + " 条明细", i.ids.length === 1 ? "1 entry" : i.ids.length + " entries")
+        );
+        a.title = i.lines.join(", ");
+        id.append(a);
+      }
+      const brand = el("td", "", i.brand || t("待确认", "Unspecified"), el("small", "", category(i.kind)));
+      const qty = el(
+        "td",
+        "",
+        el("span", "number", i.qty == null ? "—" : String(i.qty)),
+        el("span", "uom", i.unit ? " " + i.unit : "")
+      );
+      let flag;
+      if (view === "summary") {
+        const lines = i.lines.slice(0, 3).join(", ") + (i.lines.length > 3 ? " …" : "");
+        flag = el("small", "", lines);
+        flag.title = i.lines.join(", ");
+      } else {
+        const state = stateOf(i);
+        const cls = state === "review" ? "warning" : state === "excluded" ? "off" : state === "manual" ? "manual" : "";
+        flag = el(
+          "span",
+          "status " + cls,
+          icon(state === "review" ? "warning" : state === "excluded" ? "close" : "tick"),
+          l(state === "review" ? i.issues[0] : state)
+        );
+        flag.title = state === "review" ? i.issues.map(l).join(" / ") : i.family || l(state);
+      }
+      tr.append(id, brand, qty, el("td", "", flag), el("td", "", action));
+      return tr;
+    }
+    function render() {
+      const data = {
+        detail: result2.items,
+        review: result2.items.filter((i) => i.issues.length && !i.excluded),
+        summary: groups,
+        skipped: result2.skipped
+      };
+      const hidden = view === "skipped", summary = view === "summary";
+      $("tabs").replaceChildren(
+        ...tabs.map((k) => {
+          const b = button(l(k), () => setTab(k), "");
+          b.dataset.view = k;
+          b.setAttribute("aria-pressed", String(k === view));
+          b.append(el("span", "badge" + (data[k].length ? "" : " zero"), String(data[k].length)));
+          return b;
+        })
+      );
+      const filter = $("brandFilter");
+      const old = filter.value;
+      filter.hidden = hidden;
+      const brands2 = [...new Set(data[view].map((i) => i.brand).filter(Boolean))].sort();
+      filter.replaceChildren(new Option(t("全部品牌", "All brands"), ""));
+      for (const brand of brands2) filter.add(new Option(brand, brand));
+      if (brands2.includes(old)) filter.value = old;
+      const q = $("search").value.toLowerCase().trim();
+      rows = data[view].filter(
+        (i) => (!filter.value || i.brand === filter.value) && (!q || [
+          i.model,
+          i.brand,
+          i.family,
+          i.raw,
+          i.note,
+          i.kind && category(i.kind),
+          i.line,
+          ...i.hints || []
+        ].join(" ").toLowerCase().includes(q))
+      );
+      $("search").placeholder = hidden ? t("搜索原文", "Search input") : t("搜索型号、品牌或类别", "Search code, brand, category");
+      name($("search"), $("search").placeholder);
+      name(filter, t("按品牌筛选", "Filter by brand"));
+      name($("prev"), t("上一页", "Previous"));
+      name($("next"), t("下一页", "Next"));
+      const note = dirty2 ? t("原文已更改，请重新识别。", "Input changed. Parse again to update results.") : summary ? t(
+        "按品牌、完整型号、单位合计。待复核与已排除项不计入，重复询价请先排除。",
+        "Grouped by brand, full code and unit. Check repeats. Flagged and excluded items stay out."
+      ) : view === "review" ? t(
+        "点击任一行核对原文并修改，确认后计入合并清单。",
+        "Open a row to check the source and confirm it before grouping."
+      ) : hidden ? t(
+        "这里保留没有提取到型号的行。可点右侧加号补录。",
+        "These lines have no detected code. Select + to add an item."
+      ) : "";
+      $("hint").hidden = !note;
+      $("hint").textContent = note;
+      $("hint").className = "hint" + (dirty2 || view === "review" ? "" : " neutral");
+      const titles = hidden ? [
+        ["source", "qtycol"],
+        ["raw", ""],
+        ["status", "flagcol"],
+        ["", "actioncol"]
+      ] : [
+        ["model", "partcol"],
+        ["brand", "brandcol"],
+        ["qty", "qtycol"],
+        [summary ? "source" : "status", "flagcol"],
+        ["", "actioncol"]
+      ];
+      $("thead").replaceChildren(
+        el(
+          "tr",
+          "",
+          ...titles.map(([key, cls]) => {
+            const v = key === "brand" ? t("品牌 / 类别", "Brand / category") : label2(key, lang());
+            const th = el("th", cls, v);
+            if (!key) name(th, t("操作", "Action"));
+            return th;
+          })
+        )
+      );
+      const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+      page = Math.max(0, Math.min(page, pages - 1));
+      const entries = rows.slice(page * pageSize, (page + 1) * pageSize);
+      $("tbody").replaceChildren(...entries.map(rowFor));
+      $("grid").scrollTop = 0;
+      $("empty").hidden = !!entries.length;
+      const blank2 = dirty2 ? t("点击“识别型号”更新结果", "Parse the updated input") : data[view].length ? t("没有符合筛选条件的结果", "No results match these filters") : view === "review" ? t("没有待复核的项目", "No flagged items") : summary ? t("暂无可合并的明细，请先复核。", "Check the flagged items first.") : hidden ? t("没有未提取的行", "No unparsed lines") : result2.skipped.length ? t("未识别出型号，请查看“未提取”。", "No codes found. Check Unparsed.") : t(
+        "粘贴询价内容或选择文件，再点击识别。",
+        "Paste a request or select a file, then parse."
+      );
+      $("empty").replaceChildren(icon("list"), el("p", "", blank2));
+      const count = new Set(rows.map((i) => i.brand).filter(Boolean)).size;
+      $("count").textContent = t("共 " + rows.length + " 条", rows.length === 1 ? "1 row" : rows.length + " rows") + (!hidden && count ? t(" · " + count + " 个品牌", count === 1 ? " · 1 brand" : " · " + count + " brands") : "");
+      $("page").textContent = page + 1 + " / " + pages;
+      $("prev").disabled = page === 0;
+      $("next").disabled = page >= pages - 1;
+      $("copy").disabled = dirty2 || !rows.length || hidden;
+      $("export").disabled = dirty2 || !result2.items.length && !result2.skipped.length;
+      $("add").disabled = dirty2;
+    }
+    $("brandFilter").onchange = $("search").oninput = () => {
+      page = 0;
+      render();
+    };
+    $("prev").onclick = () => {
+      page--;
+      render();
+    };
+    $("next").onclick = () => {
+      page++;
+      render();
+    };
+    $("add").onclick = () => add2();
+    return {
+      render,
+      update(next, { reset = false, stale = false } = {}) {
+        dirty2 = stale;
+        result2 = next;
+        groups = summarize(result2.items);
+        const buckets = /* @__PURE__ */ new Map();
+        for (const i of result2.items) {
+          if (i.excluded) continue;
+          const key = groupKey(i);
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(i.id);
+        }
+        repeats = /* @__PURE__ */ new Map();
+        for (const ids of buckets.values())
+          if (ids.length > 1) for (const id of ids) repeats.set(id, ids.length);
+        if (reset) {
+          view = "detail";
+          page = 0;
+          resetView();
+        }
+        render();
+      },
+      current() {
+        return { view, rows };
+      },
+      detail() {
+        setTab("detail");
+      }
+    };
+  }
+
+  // examples/catalog.csv
+  var catalog_default = "Model,Brand,Category\nDEMO-7048-X,Example Works,Demo terminal\n00040123,Sample Controls,Panel adapter\n";
+
+  // src/dialogs.js
+  function editDialog(item, save, toggle, lookup) {
+    const adding = !item.id;
+    const extras = adding ? [] : [
+      button(
+        item.excluded ? t("恢复此项", "Restore") : t("排除此项", "Exclude"),
+        () => {
+          toggle(item);
+          close();
+        },
+        "button danger"
+      )
+    ];
+    const model = input("editModel", item.model, 100), brand = input("editBrand", item.brand, 70);
+    const unit = input("editUnit", item.unit, 18), qty = input("editQty", item.qty, 18);
+    const categoryOptions = Object.keys(kinds).map((k) => [k, category(k)]);
+    if (item.kind && !Object.hasOwn(kinds, item.kind)) categoryOptions.push([item.kind, item.kind]);
+    const kind = select("editKind", categoryOptions, item.kind || "other");
+    qty.inputMode = "decimal";
+    const note = input("editNote", item.note, 240);
+    const dialog = modal(adding ? t("补录型号", "Add an item") : t("核对明细", "Check entry"), {
+      submit: t("确认并保存", "Confirm and save"),
+      extras,
+      onSave() {
+        const code = normalizeModel(model.value);
+        const manufacturer = canonicalBrand(brand.value);
+        const n = Number(qty.value.trim()), u = normalizeUnit(unit.value);
+        if (!code || code.length > 100 || !manufacturer || !/^\d+(?:\.\d{1,6})?$/.test(qty.value.trim()) || !validQty(n)) {
+          error(
+            t(
+              "请填写完整型号、品牌和正数数量，最多 6 位小数。",
+              "Enter a code, brand and positive quantity with up to six decimals."
+            ),
+            "modalError"
+          );
+          return false;
+        }
+        const known = matchRule(code);
+        const compatible = manufacturer === known?.brand;
+        save({
+          ...item,
+          model: code,
+          brand: manufacturer,
+          kind: kind.value,
+          unit: u,
+          qty: n,
+          note: note.value.trim(),
+          rule: compatible ? known.id : "",
+          family: compatible ? known.family : "",
+          original: item.original || item.model || "",
+          method: "manual",
+          edited: true,
+          excluded: false,
+          initialIssues: item.initialIssues || item.issues,
+          issues: []
+        });
+      }
+    });
+    if (item.raw) {
+      dialog.append(
+        el(
+          "div",
+          "",
+          el("small", "", t("原始行 ", "Source row ") + locationOf(item)),
+          el("pre", "", item.raw)
+        )
+      );
+    }
+    if (item.issues.length) {
+      const reasons2 = el("div", "notices");
+      for (const issue of item.issues) reasons2.append(el("div", "notice", describeIssue(issue)));
+      dialog.append(reasons2);
+    }
+    if (!adding) {
+      const trace = [
+        l(stateOf(item)),
+        item.family,
+        item.rule,
+        item.hints?.length ? t("原品牌线索 ", "Brand hint ") + item.hints.join(" / ") : ""
+      ].filter(Boolean);
+      dialog.append(el("small", "", trace.join(" · ")));
+    }
+    const brandsList = el("datalist");
+    brandsList.id = "brandsList";
+    for (const [value, alias] of brands) brandsList.append(new Option(alias, value));
+    brand.setAttribute("list", "brandsList");
+    const unitList = el("datalist");
+    unitList.id = "unitsList";
+    for (const v of ["pcs", "set", "pair", "m", "box", "roll", "pack", "kg", "kit"])
+      unitList.append(new Option(v, v));
+    unit.setAttribute("list", "unitsList");
+    const tip = el("small", "full");
+    model.onchange = () => {
+      const code = normalizeModel(model.value);
+      const predicted = lookup?.get(code) || matchRule(code);
+      if (predicted?.brand) {
+        brand.value = predicted.brand;
+        kind.value = Object.hasOwn(kinds, predicted.kind) ? predicted.kind : "other";
+        tip.textContent = t(
+          "已按新型号更新品牌和类别，请确认。",
+          "Check the suggested brand and category."
+        );
+      } else if (code !== item.model) {
+        if (brand.value === item.brand) brand.value = "";
+        kind.value = "other";
+        tip.textContent = t(
+          "未匹配新型号，请手动核对品牌。",
+          "No rule matches. Check the brand manually."
+        );
+      }
+      tip.hidden = !tip.textContent;
+    };
+    tip.hidden = true;
+    note.placeholder = t("可选，备注会随明细导出。", "Optional. Notes are exported with the entries.");
+    unit.placeholder = t("未标明可留空", "Optional");
+    dialog.append(
+      el(
+        "div",
+        "fields",
+        field(l("model"), model, true),
+        tip,
+        field(l("brand"), brand),
+        field(l("kind"), kind),
+        field(l("qty"), qty),
+        field(l("unit"), unit),
+        field(l("note"), note, true),
+        brandsList,
+        unitList
+      ),
+      el(
+        "small",
+        "",
+        t(
+          "保存表示你已核对这一条明细。确认后的数量将计入合并清单。",
+          "Saving confirms this entry. Its quantity will count toward the grouped list."
+        )
+      )
+    );
+    if (!item.model) model.focus();
+    else if (!item.qty) qty.focus();
+    else brand.focus();
+  }
+  function groupDialog(group, items, edit2) {
+    const body = modal(group.model);
+    const ids = new Set(group.ids);
+    body.append(el("p", "", group.brand + " · " + t("合计 ", "Total ") + group.qty + " " + group.unit));
+    const list = el("div", "notices");
+    for (const i of items.filter((x) => ids.has(x.id))) {
+      const b = button(
+        locationOf(i) + "   ·   " + i.qty + " " + i.unit + "   ·   " + l(stateOf(i)),
+        () => edit2(i),
+        "button",
+        "edit"
+      );
+      b.title = i.raw;
+      list.append(b);
+    }
+    body.append(
+      el(
+        "small",
+        "",
+        t(
+          "选择来源行进行核对。若是同一封邮件的转发，可排除重复行。",
+          "Select a source row. Exclude repeats introduced by forwarded emails."
+        )
+      ),
+      list
+    );
+  }
+  function catalogDialog(catalog2, update) {
+    const body = modal(t("自定义型号字典", "Custom catalog"));
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".tsv,.csv";
+    file.id = "catalogFile";
+    file.onchange = async () => {
+      if (!file.files.length) return;
+      try {
+        const f = file.files[0];
+        if (!/\.(csv|tsv)$/i.test(f.name)) throw new ParseError("catalogType");
+        if (f.size > 10 * 1024 * 1024) throw new ParseError("fileSize");
+        const text = decodeText(await f.arrayBuffer());
+        const next = makeCatalog(readDelimited(text, guessSeparator(text)));
+        if (body.contains(file) && $("modal").open && update(next)) close();
+      } catch (e) {
+        error(e, "modalError");
+      } finally {
+        file.value = "";
+      }
+    };
+    body.append(
+      el(
+        "p",
+        "",
+        t(
+          "用日常维护的料号表补充小众品牌。字典按完整型号精确匹配，优先于内置规则。品牌不一致时仍须复核。",
+          "Import your parts list for niche brands. Exact catalog matches take priority. Brand conflicts still require review."
+        )
+      ),
+      previewTable(readDelimited(catalog_default).map((r) => r.cells)),
+      el(
+        "small",
+        "",
+        t(
+          "使用 CSV 或 TSV。必填型号、品牌，类别可选。每个型号一行，不要包含空格。",
+          "CSV or TSV with Model, Brand and optional Category. Use one code without spaces per row."
+        )
+      ),
+      field(t("选择字典文件", "Choose catalog"), file),
+      button(
+        t("下载 CSV 样例", "Download sample CSV"),
+        () => download(
+          new Blob(["\uFEFF" + catalog_default], { type: "text/csv;charset=utf-8" }),
+          "catalog.csv"
+        ),
+        "button",
+        "download"
+      ),
+      el(
+        "div",
+        "notice neutral",
+        t(
+          "字典只在当前页面生效。重新载入页面后会清除。",
+          "The catalog is kept in memory until you reload this page."
+        )
+      )
+    );
+    if (catalog2.size)
+      body.append(
+        button(
+          t("移除当前 " + catalog2.size + " 条记录", "Remove " + catalog2.size + " entries"),
+          () => {
+            if (update(/* @__PURE__ */ new Map())) close();
+          },
+          "button",
+          "trash"
+        )
+      );
+  }
+  function showRules() {
+    const body = modal(t("型号规则", "Pattern library"), { wide: true });
+    const search = input("ruleSearch");
+    search.type = "search";
+    search.placeholder = t("搜索品牌、系列或示例型号", "Search brand, family or example");
+    name(search, search.placeholder);
+    const grid2 = el("div", "rulegrid");
+    function draw() {
+      grid2.replaceChildren();
+      const q = search.value.trim().toLowerCase();
+      for (const aliases2 of brands) {
+        const [brand, zh] = aliases2;
+        const list = rules.filter(
+          (r) => r.brand === brand && [...aliases2, r.family, r.example, category(r.kind), r.id].join(" ").toLowerCase().includes(q)
+        );
+        if (!list.length) continue;
+        const box = el(
+          "section",
+          "rulebox",
+          el("h3", "", brand + (lang() === "zh" && zh !== brand ? " · " + zh : ""))
+        );
+        for (const r of list)
+          box.append(el("p", "", r.family + " · " + category(r.kind)), el("code", "", r.example));
+        grid2.append(box);
+      }
+      if (!grid2.childElementCount)
+        grid2.append(
+          el(
+            "p",
+            "",
+            t("未找到匹配项，可通过自定义字典补充。", "No matches. Add codes with the custom catalog.")
+          )
+        );
+    }
+    body.append(
+      el(
+        "p",
+        "",
+        t(
+          "当前内置 " + brands.length + " 个品牌的 " + rules.length + " 条系列规则。下方列出格式示例，实际可订货性请向原厂核实。",
+          brands.length + " brands and " + rules.length + " family patterns. These examples illustrate syntax. Verify availability with the manufacturer."
+        )
+      ),
+      search,
+      grid2
+    );
+    search.oninput = draw;
+    draw();
+    search.focus();
+  }
+  function showHelp() {
+    const body = modal(t("使用说明", "Quick guide"));
+    const steps = [
+      [
+        t("1. 粘贴或导入", "1. Paste or import"),
+        t(
+          "粘贴客户邮件，每种型号单独一行，例如 LC1D09M7 8 pcs。也可以直接粘贴带表头的 Excel 区域，或拖入 XLSX、CSV、TSV 和 TXT 文件。",
+          "Use one item per line, such as LC1D09M7 8 pcs. Paste Excel cells with a header, or drop an XLSX, CSV, TSV or TXT file."
+        )
+      ],
+      [
+        t("2. 复核不确定的明细", "2. Review uncertain entries"),
+        t(
+          "选择明细可查看原文、纠正品牌、补充数量或排除重复行。原文中的电压、价格和行号不会作为默认数量。未提取的内容可手动补录。",
+          "Open a row to inspect the input, edit the brand, enter a missing quantity or exclude a duplicate. Check the Unparsed tab for lines that may need manual entry."
+        )
+      ],
+      [
+        t("3. 核对合并清单", "3. Check grouped quantities"),
+        t(
+          "相同品牌、完整型号和单位才会相加。个、件、台等计件单位归为 pcs，套为 set，空单位单列。相同询价若被转发多次，请先排除多余明细。",
+          "Only equal brands, full part numbers and normalized units are grouped. Each and piece are pcs. Sets and unspecified units are separate. Exclude duplicate forwarded requests first."
+        )
+      ],
+      [
+        t("4. 复制或导出", "4. Copy or export"),
+        t(
+          "复制和 CSV 针对当前筛选结果。Excel 和 JSON 包含本批全部数据，默认不附原文。源工作表名、人工备注和补录内容可能包含业务信息，分享前请检查。",
+          "Copy and CSV use the current filter. Excel and JSON include the full batch. Raw input is off by default. Check notes, sheet names and manual fields before sharing."
+        )
+      ],
+      [
+        t("隐私与范围", "Privacy and limits"),
+        t(
+          "程序离线运行，无上传、无账号、无本地历史。刷新页面会清空字典和改动。单次最多 10 MiB、10,000 行，每次处理一个可见工作表。仅识别文本，不读取图片、旧版 XLS、含宏或加密文件。",
+          "Offline, no accounts, uploads or saved history. Reloading clears edits and the catalog. Up to 10 MiB and 10,000 rows, one visible sheet per import. No OCR, legacy XLS, macros or encrypted files."
+        )
+      ]
+    ];
+    for (const [title, copy] of steps)
+      body.append(el("section", "", el("h3", "", title), el("p", "", copy)));
+  }
+  function viewSheet(result2, { view, rows }, raw) {
+    if (view === "summary")
+      return report({ items: [], skipped: [] }, { lang: lang(), groups: rows, raw }).summary;
+    return report(
+      { items: view === "skipped" ? [] : rows, skipped: view === "skipped" ? rows : [] },
+      { lang: lang(), raw }
+    )[view];
+  }
+  async function copyRows(result2, current) {
+    const text = toTsv(viewSheet(result2, current, false).rows);
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(
+        t(
+          "已复制 " + current.rows.length + " 行，可粘贴到 Excel。",
+          "Copied " + current.rows.length + " rows for Excel."
+        )
+      );
+    } catch {
+      const body = modal(t("复制清单", "Copy rows"));
+      const box = el("textarea");
+      box.value = text;
+      box.readOnly = true;
+      body.append(field(t("请按 ⌘C 或 Ctrl+C 复制", "Press ⌘C or Ctrl+C"), box));
+      box.select();
+    }
+  }
+  function exportDialog(result2, current) {
+    const format = select("format", [
+      ["xlsx", t("Excel 工作簿 · 全部结果", "Excel workbook · full batch")],
+      ["csv", t("CSV · 当前筛选", "CSV · current filter")],
+      ["json", t("JSON · 全部结果", "JSON · full batch")]
+    ]);
+    const raw = input("includeRaw");
+    raw.type = "checkbox";
+    const note = el("div", "notice neutral");
+    const body = modal(t("导出结果", "Export results"), {
+      submit: t("下载文件", "Download"),
+      onSave() {
+        const opts = { lang: lang(), raw: raw.checked };
+        const ext = format.value, base = "industrial-parts";
+        let blob;
+        if (ext === "xlsx") blob = writeWorkbook(Object.values(report(result2, opts)));
+        else if (ext === "csv")
+          blob = new Blob([toCsv(viewSheet(result2, current, raw.checked).rows)], {
+            type: "text/csv;charset=utf-8"
+          });
+        else
+          blob = new Blob([JSON.stringify(jsonReport(result2, opts), null, 2)], {
+            type: "application/json"
+          });
+        download(blob, base + (ext === "csv" ? "-" + current.view : "") + "." + ext);
+        toast(t("已生成导出文件。", "Export generated."));
+      }
+    });
+    function explain() {
+      $("save").disabled = format.value === "csv" && !current.rows.length;
+      note.textContent = format.value === "csv" ? t(
+        "导出「" + l(current.view) + "」当前筛选的 " + current.rows.length + " 行，包含所有分页。",
+        "Export " + current.rows.length + " filtered rows from " + l(current.view) + " across all pages."
+      ) : t(
+        "本批共 " + result2.items.length + " 条明细，合并清单 " + summarize(result2.items).length + " 项。待复核和已排除的明细不会计入合并数量。",
+        result2.items.length + " entries and " + summarize(result2.items).length + " groups. Group totals exclude flagged and excluded entries."
+      );
+      raw.disabled = format.value === "csv" && current.view === "summary";
+      if (raw.disabled) raw.checked = false;
+    }
+    body.append(
+      field(t("文件格式", "File type"), format),
+      note,
+      el("label", "check", raw, t("附上询价原文和原始识别线索", "Include input lines and initial hints")),
+      el(
+        "small",
+        "",
+        t(
+          "默认省略原文。备注、工作表名及手动录入的信息仍可能含有客户资料，外发前请检查。",
+          "Source text is off by default. Check notes, worksheet names and manual fields for sensitive information before sharing."
+        )
+      )
+    );
+    format.onchange = explain;
+    explain();
+  }
+
+  // examples/rfq.txt
+  var rfq_default = "Please quote the following items.\nSiemens 6ES7214-1AG40-0XB0  2 pcs\n三菱 FX5U-32MR/ES  3 台\n松下 MADLN15SG  1 套\nOMRON E2E-X5ME1 2M  12 pcs\nSMC SY5120-5LZD-01\n6es7 214-1ag40-0xb0  4 pcs\nSchneider LC1D09M7  8 pcs\nDEMO-7048-X  5 pcs\n";
+
+  // src/app.js
+  var area = $("sourceText");
+  var blank = () => ({ items: [], skipped: [] });
+  var source = { text: "" };
+  var result = blank();
+  var catalog = /* @__PURE__ */ new Map();
+  var edited = false;
+  var dirty = false;
+  var example = false;
+  var loadId = 0;
+  var grid = resultGrid({ edit, add, group: (g) => groupDialog(g, result.items, edit) });
+  var canReset = () => !edited || confirm(t("重新处理将清除手动修改。确认继续？", "Reprocessing clears manual edits. Continue?"));
+  function edit(item) {
+    editDialog(
+      item,
+      (changed) => {
+        if (item.id) result.items[result.items.indexOf(item)] = changed;
+        else {
+          changed.id = result.items.length + 1;
+          result.items.push(changed);
+          if (item.fromSkipped) result.skipped = result.skipped.filter((i) => i !== item.fromSkipped);
+          delete changed.fromSkipped;
+        }
+        edited = true;
+        grid.update(result);
+        if (!item.id) grid.detail();
+        toast(t("已确认，合并清单已更新。", "Confirmed. Groups updated."));
+      },
+      (original) => {
+        original.excluded = !original.excluded;
+        edited = true;
+        grid.update(result);
+        toast(
+          original.excluded ? t("本项已排除，可在明细中恢复。", "Excluded. Reopen it in All items to restore.") : t("已恢复此项。", "Entry restored.")
+        );
+      },
+      catalog
+    );
+  }
+  function add(skipped) {
+    if (result.items.length >= limits.items) {
+      error(new ParseError("tooManyItems"));
+      return;
+    }
+    edit({
+      model: "",
+      brand: "",
+      qty: null,
+      kind: "other",
+      unit: "",
+      issues: [],
+      hints: [],
+      raw: skipped?.raw || "",
+      sheet: skipped?.sheet || "",
+      line: skipped?.line || 0,
+      fromSkipped: skipped
+    });
+  }
+  function translate() {
+    translatePage();
+    $("langText").textContent = t("EN", "中文");
+    name($("language"), t("Switch to English", "切换至中文"));
+    name($("help"), t("使用说明", "Quick guide"));
+    name($("close"), t("关闭", "Close"));
+    area.placeholder = t(
+      "每行一项，例如\nSiemens 6ES7214-1AG40-0XB0 2 pcs\n三菱 FX5U-32MR/ES 3台",
+      "One item per line, e.g.\nSiemens 6ES7214-1AG40-0XB0 2 pcs\nMitsubishi FX5U-32MR/ES 3 pcs"
+    );
+    $("shortcut").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ + Enter" : "Ctrl + Enter";
+    $("catalogNote").textContent = catalog.size ? t("本次已载入 " + catalog.size + " 个型号", "Loaded " + catalog.size + " local codes") : t("导入 CSV，补充常用品牌与料号", "Add your own part numbers with CSV");
+    $("ruleNav").title = t(
+      brands.length + " 个品牌 · " + rules.length + " 条规则",
+      brands.length + " brands · " + rules.length + " patterns"
+    );
+    if (source.rows)
+      $("srcLabel").textContent = [source.file, source.sheets[source.index].name].filter(Boolean).join(" / ");
+    $("srcLabel").title = $("srcLabel").textContent;
+    lineCount();
+  }
+  function lineCount() {
+    const n = source.rows ? source.rows.length : area.value ? area.value.split("\n").length : 0;
+    $("lineCount").textContent = source.rows ? t(n + " 行 · 只读预览", n + " rows · preview") : t(n + " 行", n + " lines") + (dirty ? t(" · 未识别", " · not parsed") : "");
+    const max = Math.min(limits.rows + 1, n || 1);
+    $("gutter").textContent = Array.from({ length: max }, (_, i) => source.rows?.[i]?.line || i + 1).join(
+      "\n"
+    );
+    $("gutter").scrollTop = area.scrollTop;
+    $("parse").disabled = !area.value.trim();
+  }
+  function commit(next, output, isDemo = false) {
+    source = next;
+    result = output;
+    example = isDemo;
+    dirty = false;
+    edited = false;
+    loadId++;
+    area.readOnly = !!next.rows;
+    area.value = next.rows ? next.rows.map((r) => r.cells.join("  |  ").replace(/[\r\n]/g, " ")).join("\n") : next.text;
+    area.scrollLeft = 0;
+    area.scrollTop = 0;
+    $("sampleFlag").hidden = !example;
+    $("sample").hidden = !!next.rows;
+    $("remap").hidden = !next.rows;
+    $("sample").disabled = example;
+    error(null);
+    translate();
+    grid.update(result, { reset: true });
+  }
+  function showExample() {
+    if (!canReset()) return;
+    const input2 = { text: rfq_default.trim() };
+    commit(input2, parseSource(input2, catalog), true);
+  }
+  function jump() {
+    if (matchMedia("(max-width:980px)").matches)
+      $("results").scrollIntoView({ behavior: "instant", block: "start" });
+  }
+  function run() {
+    if (!area.value.trim() || !canReset()) return;
+    try {
+      const data = source.rows ? source : { text: area.value };
+      const output = parseSource(data, catalog);
+      commit(data, output, example);
+      toast(
+        t("提取了 " + output.items.length + " 条明细。", "Extracted " + output.items.length + " entries.")
+      );
+      jump();
+    } catch (e) {
+      error(e);
+    }
+  }
+  function applyFile(next, output) {
+    commit(next, output);
+    toast(
+      t("已导入 " + output.items.length + " 条明细。", "Imported " + output.items.length + " entries.")
+    );
+    jump();
+  }
+  async function importFile(file) {
+    if (!file || !canReset()) return;
+    const mine = ++loadId;
+    error(null);
+    try {
+      const next = await readFile(file);
+      if (mine !== loadId) return;
+      if (next.sheets) mapFile(next, catalog, applyFile);
+      else applyFile(next, parseSource(next, catalog));
+    } catch (e) {
+      if (mine === loadId) error(e);
+    }
+  }
+  function updateCatalog(next) {
+    if (!canReset()) return false;
+    const current = source.rows ? source : { text: area.value };
+    const output = parseSource(current, next);
+    catalog = next;
+    commit(current, output, example);
+    toast(t("字典和识别结果已更新。", "Catalog and results updated."));
+    return true;
+  }
+  document.querySelectorAll("[data-icon]").forEach((node) => node.append(icon(node.dataset.icon)));
+  $("work").onclick = () => {
+    if (example) area.select();
+    else area.focus();
+  };
+  $("language").onclick = () => {
+    setLanguage(lang() === "zh" ? "en" : "zh");
+    translate();
+    grid.render();
+    error(null);
+  };
+  $("ruleNav").onclick = showRules;
+  $("help").onclick = showHelp;
+  $("sample").onclick = showExample;
+  $("catalog").onclick = () => catalogDialog(catalog, updateCatalog);
+  $("parse").onclick = run;
+  $("clear").onclick = () => {
+    if (canReset()) {
+      commit({ text: "" }, blank());
+      area.focus();
+    }
+  };
+  area.onscroll = () => {
+    $("gutter").scrollTop = area.scrollTop;
+  };
+  area.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      run();
+    }
+  };
+  area.addEventListener("paste", () => {
+    if (example) area.select();
+  });
+  area.addEventListener("beforeinput", (e) => {
+    if (example && e.inputType.startsWith("insert") && area.selectionStart === area.selectionEnd)
+      area.select();
+    if (edited && !dirty && !canReset()) e.preventDefault();
+  });
+  area.oninput = () => {
+    loadId++;
+    source = { text: area.value };
+    example = false;
+    edited = false;
+    $("sampleFlag").hidden = true;
+    $("sample").disabled = false;
+    if (!dirty) {
+      dirty = true;
+      result = blank();
+      grid.update(result, { stale: true, reset: true });
+    }
+    error(null);
+    lineCount();
+  };
+  $("upload").onclick = () => $("file").click();
+  $("file").onchange = () => {
+    const file = $("file").files[0];
+    $("file").value = "";
+    importFile(file);
+  };
+  $("remap").onclick = () => {
+    if (canReset()) mapFile(source, catalog, applyFile);
+  };
+  for (const event of ["dragover", "drop"])
+    document.addEventListener(event, (e) => {
+      if (!e.dataTransfer?.types.includes("Files")) return;
+      e.preventDefault();
+      if ($("modal").open) return;
+      $("inputPanel").classList.toggle("drag", event === "dragover");
+      if (event === "drop") {
+        if (e.dataTransfer.files.length !== 1)
+          error(t("请每次拖入一个文件。", "Drop one file at a time."));
+        else importFile(e.dataTransfer.files[0]);
+      }
+    });
+  document.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget) $("inputPanel").classList.remove("drag");
+  });
+  $("copy").onclick = () => copyRows(result, grid.current());
+  $("export").onclick = () => exportDialog(result, grid.current());
+  $("close").onclick = () => $("modal").close();
+  $("modal").onclick = (e) => {
+    if (e.target === $("modal")) $("modal").close();
+  };
+  window.addEventListener("beforeunload", (event) => {
+    if (edited) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+  setLanguage(navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
+  showExample();
+})();
+</script>
+  </body>
+</html>
